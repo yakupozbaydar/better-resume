@@ -35,29 +35,3 @@ export function getProfileAvatar(seed?: string): string {
   return getPicsumSquare(200, seed);
 }
 
-/**
- * Generate a clinic/hospital image URL from picsum.photos
- * @param seed Optional seed for consistent random images (use clinic ID)
- * @returns Image URL string for clinic (800x400)
- */
-export function getClinicImage(seed?: string): string {
-  return getPicsumImage(800, 400, seed);
-}
-
-/**
- * Generate a doctor image URL from picsum.photos
- * @param seed Optional seed for consistent random images (use doctor ID)
- * @returns Image URL string for doctor (400x400)
- */
-export function getDoctorImage(seed?: string): string {
-  return getPicsumSquare(400, seed);
-}
-
-/**
- * Generate a campaign/banner image URL from picsum.photos
- * @param seed Optional seed for consistent random images (use campaign ID)
- * @returns Image URL string for campaign (1200x600)
- */
-export function getCampaignImage(seed?: string): string {
-  return getPicsumImage(1200, 600, seed);
-}

@@ -1,4 +1,4 @@
-import { Text, View, TouchableOpacity, ScrollView, Pressable } from "react-native";
+import { Text, View, TouchableOpacity, ScrollView } from "react-native";
 import React, { useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
@@ -6,7 +6,6 @@ import { router } from "expo-router";
 import { colors } from "@/style/colors";
 import * as Haptics from "expo-haptics";
 import { Checkbox } from "@/components/Checkbox";
-import { DebugNavigator } from "@/components/debug/DebugNavigator";
 
 export const Welcome = () => {
   const { top, bottom } = useSafeAreaInsets();
@@ -15,7 +14,7 @@ export const Welcome = () => {
     informational: false,
     shareData: false,
   });
-  const [showDebug, setShowDebug] = useState(false);
+  const [debugTaps, setDebugTaps] = useState(0);
 
   const toggleConsent = (key: keyof typeof consents) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -24,19 +23,18 @@ export const Welcome = () => {
 
   const canProceed = consents.dataProcessing && consents.informational;
 
-  if (showDebug) {
-    return (
-      <View className="flex-1">
-        <DebugNavigator />
-        <Pressable
-          onPress={() => setShowDebug(false)}
-          className="absolute bottom-4 right-4 bg-red-500 rounded-full p-4 z-50 shadow-lg"
-        >
-          <Text className="text-white text-lg font-bold">✕</Text>
-        </Pressable>
-      </View>
-    );
-  }
+  const handleTitlePress = () => {
+    setDebugTaps((prev) => {
+      const newCount = prev + 1;
+      if (newCount >= 5) {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        router.push("/debug");
+        setDebugTaps(0);
+        return 0;
+      }
+      return newCount;
+    });
+  };
 
   return (
     <LinearGradient
@@ -55,17 +53,16 @@ export const Welcome = () => {
         showsVerticalScrollIndicator={false}
       >
         {/* Logo and Title */}
-        <View className="items-center mb-8">
+        <TouchableOpacity onPress={handleTitlePress} activeOpacity={0.8} className="items-center mb-8">
           <Text className="text-white text-3xl font-bold text-center">
-            Hexa AI
+            BetterResume
           </Text>
-        </View>
+        </TouchableOpacity>
 
         {/* Description */}
         <Text className="text-white/90 text-base font-bold text-center leading-6 mb-8 px-4">
-          This AI-powered assessment helps us understand your health concerns and
-          generate a preliminary report. Please note that this is not a medical
-          diagnosis and does not replace professional examination.
+          Manage your job applications and optimize your resume with ease. Track applications,
+          compare jobs, and build the perfect CV to land your dream job.
         </Text>
 
         {/* Consent Checkboxes */}
@@ -97,12 +94,12 @@ export const Welcome = () => {
           />
         </View>
 
-        {/* Begin Assessment Button */}
+        {/* Continue Button */}
         <TouchableOpacity
           onPress={() => {
             if (canProceed) {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-              router.push("/auth/onboarding-form");
+              router.push("/auth/login");
             }
           }}
           disabled={!canProceed}
@@ -118,7 +115,7 @@ export const Welcome = () => {
               color: canProceed ? colors.primary : "rgba(255,255,255,0.5)",
             }}
           >
-            Begin Assessment
+            Continue
           </Text>
         </TouchableOpacity>
 
@@ -186,16 +183,6 @@ export const Welcome = () => {
             <Text className="text-white text-sm font-bold">Sign Up</Text>
           </TouchableOpacity>
         </View>
-
-        {/* Debug Button - Template Feature */}
-        <Pressable
-          onPress={() => setShowDebug(true)}
-          className="mt-6 py-3 px-4 rounded-lg bg-white/10 border border-white/20"
-        >
-          <Text className="text-white text-center text-xs font-semibold">
-            🔧 Debug Mode
-          </Text>
-        </Pressable>
       </ScrollView>
     </LinearGradient>
   );
