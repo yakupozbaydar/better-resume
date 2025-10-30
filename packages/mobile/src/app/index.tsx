@@ -10,6 +10,6 @@ export default observer(function RootStack() {
     return <Redirect href="/(tabs)" />;
   }
 
-  // Show template home screen with debug mode and component showcase
-  return <Redirect href="/template-home" />;
+  // Unauthenticated users go to welcome screen
+  return <Redirect href="/auth/welcome" />;
 });

@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "hexa-ai",
-    "slug": "hexa-ai",
-    "scheme": "hexa-ai",
+    "name": "BetterResume",
+    "slug": "better-resume",
+    "scheme": "better-resume",
     "experiments": {
       "tsconfigPaths": true,
       "typedRoutes": true
@@ -19,11 +19,11 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.pollux06.hexaai",
+      "bundleIdentifier": "com.betterresume.app",
       "infoPlist": {
-        "NSPhotoLibraryUsageDescription": "Hexa AI uygulaması, fotoğraf yükleyebilmeniz için fotoğraf galerinize erişim izni istiyor.",
-        "NSCameraUsageDescription": "Hexa AI uygulaması, fotoğraf çekebilmeniz için kamera erişim izni istiyor.",
-        "NSPhotoLibraryAddUsageDescription": "Hexa AI uygulaması, çektiğiniz fotoğrafları kaydedebilmeniz için fotoğraf galerinize erişim izni istiyor."
+        "NSPhotoLibraryUsageDescription": "BetterResume uygulaması, CV'nize fotoğraf ekleyebilmeniz için fotoğraf galerinize erişim izni istiyor.",
+        "NSCameraUsageDescription": "BetterResume uygulaması, CV'nize fotoğraf çekebilmeniz için kamera erişim izni istiyor.",
+        "NSPhotoLibraryAddUsageDescription": "BetterResume uygulaması, çektiğiniz fotoğrafları kaydedebilmeniz için fotoğraf galerinize erişim izni istiyor."
       }
     },
     "android": {
@@ -35,18 +35,19 @@
         "android.permission.CAMERA",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.RECORD_AUDIO",
+        "android.permission.INTERNET"
       ],
-      "package": "com.pollux06.hexaai"
+      "package": "com.betterresume.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "extra": {
-      "apiUrl": "http://192.168.1.100:5001",
+      "apiUrl": "http://localhost:5000",
       "router": {},
       "eas": {
-        "projectId": "hexa-ai-project-id"
+        "projectId": "better-resume-project"
       }
     },
     "plugins": [

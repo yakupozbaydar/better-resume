@@ -103,12 +103,14 @@ export const CustomTabBar: React.FC<BottomTabBarProps> = ({
     switch (routeName) {
       case "index":
         return "home";
-      case "appointments":
-        return "calendar";
-      case "clinics":
+      case "jobs":
         return "briefcase";
+      case "cv":
+        return "document";
+      case "applications":
+        return "checkbox-marked";
       case "profile":
-        return "identification";
+        return "person";
       default:
         return "home";
     }
@@ -117,13 +119,15 @@ export const CustomTabBar: React.FC<BottomTabBarProps> = ({
   const getTabLabel = (routeName: string) => {
     switch (routeName) {
       case "index":
-        return "Home";
-      case "appointments":
-        return "Bookings";
-      case "clinics":
-        return "Explore";
+        return "Ana Sayfa";
+      case "jobs":
+        return "İşler";
+      case "cv":
+        return "CV";
+      case "applications":
+        return "Başvurular";
       case "profile":
-        return "Profile";
+        return "Profil";
       default:
         return routeName;
     }

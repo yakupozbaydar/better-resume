@@ -16,10 +16,10 @@
     "clean": "rm -rf node_modules .expo"
   },
   "dependencies": {
+    "@better-resume/shared": "1.0.0",
     "@expo/vector-icons": "^14.1.0",
     "@gorhom/bottom-sheet": "^5.2.6",
     "@gorhom/portal": "^1.0.14",
-    "@better-resume/shared": "1.0.0",
     "@hookform/resolvers": "^5.1.1",
     "@legendapp/state": "^3.0.0-beta.30",
     "@react-native-community/datetimepicker": "8.4.1",
