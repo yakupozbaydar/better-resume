@@ -31,15 +31,21 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="appointments"
+        name="jobs"
         options={{
-          title: "Randevular",
+          title: "İşler",
         }}
       />
       <Tabs.Screen
-        name="clinics"
+        name="cv"
         options={{
-          title: "Klinikler",
+          title: "CV",
+        }}
+      />
+      <Tabs.Screen
+        name="applications"
+        options={{
+          title: "Başvurular",
         }}
       />
       <Tabs.Screen

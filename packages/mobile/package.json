@@ -1,6 +1,7 @@
 {
-  "name": "@hexa-ai/mobile",
+  "name": "@better-resume/mobile",
   "version": "1.0.0",
+  "description": "BetterResume Mobile App - Job application tracking and resume builder",
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start --dev-client",
@@ -8,13 +9,17 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "dev": "expo start",
-    "lint": "eslint . || true"
+    "lint": "eslint . || true",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\"",
+    "type-check": "tsc --noEmit",
+    "build": "eas build",
+    "clean": "rm -rf node_modules .expo"
   },
   "dependencies": {
     "@expo/vector-icons": "^14.1.0",
     "@gorhom/bottom-sheet": "^5.2.6",
     "@gorhom/portal": "^1.0.14",
-    "@hexa-ai/shared": "1.0.0",
+    "@better-resume/shared": "1.0.0",
     "@hookform/resolvers": "^5.1.1",
     "@legendapp/state": "^3.0.0-beta.30",
     "@react-native-community/datetimepicker": "8.4.1",
@@ -65,6 +70,17 @@
     "tailwindcss": "3.3.2",
     "typescript": "~5.8.3"
   },
+  "keywords": [
+    "react-native",
+    "expo",
+    "mobile",
+    "job",
+    "resume",
+    "cv",
+    "application-tracking"
+  ],
+  "author": "BetterResume Team",
+  "license": "MIT",
   "expo": {
     "doctor": {
       "reactNativeDirectoryCheck": {

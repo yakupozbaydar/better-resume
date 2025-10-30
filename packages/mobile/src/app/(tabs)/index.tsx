@@ -1,3 +1,3 @@
-import { Home } from "@/screens/Home";
+import { Dashboard } from "@/screens/jobs/Dashboard";
 
-export default Home;
+export default Dashboard;

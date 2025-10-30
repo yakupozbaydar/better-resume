@@ -45,12 +45,13 @@ export interface RegisterRequest {
 }
 
 export interface AuthResponse {
-  token: string;
-  userinfo?: {
+  user: {
     id: string;
     email: string;
     fullName: string;
   };
+  accessToken: string;
+  refreshToken: string;
 }
 
 // User Types

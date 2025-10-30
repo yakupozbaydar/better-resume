@@ -148,21 +148,19 @@ export const Login = () => {
             )}
           />
 
-          {(errors.email || errors.password || loginMutation.error || (loginMutation.data && !loginMutation.data.success)) && (
+          {(loginMutation.error || (loginMutation.data && !loginMutation.data.success)) && (
             <Animated.View
               entering={FadeIn}
               exiting={FadeOut}
               layout={LinearTransition}
               className="mt-2"
             >
-              {(loginMutation.error || (loginMutation.data && !loginMutation.data.success)) && (
-                <View className="flex-row items-center mt-2">
-                  <Icon icon={"alert-circle"} size={20} color={colors.red} />
-                  <Text className="ml-2 text-red text-sm">
-                    {loginMutation.data?.error || "Giriş yapılırken bir hata oluştu"}
-                  </Text>
-                </View>
-              )}
+              <View className="flex-row items-center mt-2">
+                <Icon icon={"alert-circle"} size={20} color={colors.red} />
+                <Text className="ml-2 text-red-500 text-sm">
+                  {loginMutation.data?.error?.message || loginMutation.error?.message || "Giriş yapılırken bir hata oluştu"}
+                </Text>
+              </View>
             </Animated.View>
           )}
 

@@ -197,8 +197,8 @@ export const Register = () => {
       {(registerMutation.error || (registerMutation.data && !registerMutation.data.success)) && (
         <View className="flex-row items-center mt-3">
           <Icon icon={"alert-circle"} size={20} color={colors.red} />
-          <Text className="ml-2 text-red-500">
-            {registerMutation.data?.error || "Kayıt olurken bir hata oluştu"}
+          <Text className="ml-2 text-red-500 text-sm">
+            {registerMutation.data?.error?.message || registerMutation.error?.message || "Kayıt olurken bir hata oluştu"}
           </Text>
         </View>
       )}

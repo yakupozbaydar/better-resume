@@ -9,7 +9,7 @@ import { authState$, getCurrentUser, isAuthenticated, getToken } from "@/store/a
 import type { LoginRequest, RegisterRequest, User } from "@/services/types";
 
 // Toggle this to switch between local and API auth
-const USE_LOCAL_AUTH = true;
+const USE_LOCAL_AUTH = false;
 
 /**
  * Main authentication hook that provides access to auth state and actions
@@ -77,36 +77,28 @@ export const useLogin = () => {
         }
       } else {
         // API auth response
-        if (response.success && response.data?.token) {
-          console.log("[useLogin] Login response userinfo:", response.data.userinfo);
+        if (response.success && response.data?.accessToken && response.data?.user) {
+          console.log("[useLogin] Login response user:", response.data.user);
 
           // Token'ı set et
-          authService.setToken(response.data.token);
+          authService.setToken(response.data.accessToken);
 
-          // Backend'den tam user bilgisini al
-          const userResponse = await userService.getCurrent();
+          // Backend'den gelen user bilgisini kullan
+          const user: User = {
+            id: response.data.user.id || "",
+            email: response.data.user.email || variables.email,
+            fullName: response.data.user.fullName || "",
+            role: "user",
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          };
 
-          if (userResponse.success && userResponse.data) {
-            // Backend'den gelen tam user bilgisi
-            authState$.setAuthState(response.data.token, userResponse.data);
-            console.log("[useLogin] Login successful with full user data:", userResponse.data);
-          } else {
-            // Fallback: basit user objesi oluştur
-            const user: User = {
-              id: response.data.userinfo?.id || "",
-              email: response.data.userinfo?.email || variables.email,
-              fullName: response.data.userinfo?.fullName || "",
-              role: "user",
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString(),
-            };
-
-            authState$.setAuthState(response.data.token, user);
-            console.log("[useLogin] Login successful with fallback user:", user);
-          }
+          authState$.setAuthState(response.data.accessToken, user);
+          console.log("[useLogin] Login successful:", user);
           router.replace("/(tabs)");
         } else {
           authState$.setLoading(false);
+          console.error("[useLogin] Invalid response structure:", response);
         }
       }
     },
@@ -147,36 +139,28 @@ export const useRegister = () => {
         }
       } else {
         // API auth response
-        if (response.success && response.data?.token) {
-          console.log("[useRegister] Register response userinfo:", response.data.userinfo);
+        if (response.success && response.data?.accessToken && response.data?.user) {
+          console.log("[useRegister] Register response user:", response.data.user);
 
           // Token'ı set et
-          authService.setToken(response.data.token);
+          authService.setToken(response.data.accessToken);
 
-          // Backend'den tam user bilgisini al
-          const userResponse = await userService.getCurrent();
+          // Backend'den gelen user bilgisini kullan
+          const user: User = {
+            id: response.data.user.id || "",
+            email: response.data.user.email || variables.email,
+            fullName: response.data.user.fullName || variables.fullName,
+            role: "user",
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          };
 
-          if (userResponse.success && userResponse.data) {
-            // Backend'den gelen tam user bilgisi
-            authState$.setAuthState(response.data.token, userResponse.data);
-            console.log("[useRegister] Registration successful with full user data:", userResponse.data);
-          } else {
-            // Fallback: basit user objesi oluştur
-            const user: User = {
-              id: response.data.userinfo?.id || "",
-              email: response.data.userinfo?.email || variables.email,
-              fullName: response.data.userinfo?.fullName || variables.fullName,
-              role: "user",
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString(),
-            };
-
-            authState$.setAuthState(response.data.token, user);
-            console.log("[useRegister] Registration successful with fallback user:", user);
-          }
+          authState$.setAuthState(response.data.accessToken, user);
+          console.log("[useRegister] Registration successful:", user);
           router.replace("/(tabs)");
         } else {
           authState$.setLoading(false);
+          console.error("[useRegister] Invalid response structure:", response);
         }
       }
     },

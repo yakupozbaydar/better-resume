@@ -12,10 +12,10 @@ const getApiBaseUrl = () => {
 
   // Fallback: use localhost for web/simulator, local IP for physical device
   if (Platform.OS === "web" || __DEV__) {
-    return "http://localhost:3008";
+    return "http://localhost:5000";
   }
 
-  return "http://192.168.1.2:3008";
+  return "http://192.168.1.2:5000";
 };
 
 const API_BASE_URL = getApiBaseUrl();

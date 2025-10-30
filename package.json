@@ -1,14 +1,24 @@
 {
-  "name": "hexa-ai-monorepo",
+  "name": "better-resume",
+  "description": "JobMatch - Resume Builder & Job Application Tracking Platform",
+  "version": "1.0.0",
   "private": true,
   "workspaces": [
     "packages/*"
   ],
   "scripts": {
     "dev": "turbo run dev",
+    "build": "turbo run build",
     "lint": "turbo run lint",
-    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
-    "start": "mprocs"
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md}\"",
+    "start": "mprocs",
+    "backend": "cd packages/backend && npm run dev",
+    "mobile": "cd packages/mobile && npm run dev",
+    "shared": "cd packages/shared && npm run dev",
+    "web": "cd packages/web && npm run dev",
+    "type-check": "turbo run type-check",
+    "test": "turbo run test",
+    "clean": "turbo run clean && rm -rf node_modules .turbo"
   },
   "devDependencies": {
     "prettier": "^3.2.5",
@@ -17,5 +27,15 @@
   "packageManager": "yarn@4.3.1",
   "dependencies": {
     "mprocs": "^0.7.2"
-  }
+  },
+  "keywords": [
+    "resume",
+    "cv",
+    "job",
+    "tracking",
+    "application",
+    "career"
+  ],
+  "author": "BetterResume Team",
+  "license": "MIT"
 }

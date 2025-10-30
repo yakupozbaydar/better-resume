@@ -10,6 +10,18 @@ class AuthService {
     return httpClient.post<AuthResponse>("/auth/register", data);
   }
 
+  async getProfile(): Promise<ApiResponse<any>> {
+    return httpClient.get<any>("/auth/profile");
+  }
+
+  async updateProfile(data: Partial<any>): Promise<ApiResponse<any>> {
+    return httpClient.put<any>("/auth/profile", data);
+  }
+
+  async logout(): Promise<ApiResponse<void>> {
+    return httpClient.post<void>("/auth/logout", {});
+  }
+
   setToken(token: string | null): void {
     httpClient.setToken(token);
   }
