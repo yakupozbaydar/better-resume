@@ -1,0 +1,198 @@
+import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosError } from "axios";
+import Constants from "expo-constants";
+import { Platform } from "react-native";
+import type { ApiResponse } from "./types";
+
+// Auto-detect API URL based on platform
+const getApiBaseUrl = () => {
+  // If explicitly set in app.json, use that
+  if (Constants.expoConfig?.extra?.apiUrl) {
+    return Constants.expoConfig.extra.apiUrl;
+  }
+
+  // Fallback: use localhost for web/simulator, local IP for physical device
+  if (Platform.OS === "web" || __DEV__) {
+    return "http://localhost:3008";
+  }
+
+  return "http://192.168.1.2:3008";
+};
+
+const API_BASE_URL = getApiBaseUrl();
+
+class HttpClient {
+  private axiosInstance: AxiosInstance;
+  private token: string | null = null;
+
+  constructor() {
+    console.log("[HTTP Client] Base URL:", `${API_BASE_URL}/api/v1`);
+
+    this.axiosInstance = axios.create({
+      baseURL: `${API_BASE_URL}/api/v1`,
+      timeout: 30000, // 30 seconds timeout
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    this.setupInterceptors();
+  }
+
+  private setupInterceptors(): void {
+    // Request interceptor
+    this.axiosInstance.interceptors.request.use(
+      (config) => {
+        // Add authorization token if available
+        if (this.token) {
+          config.headers.Authorization = `Bearer ${this.token}`;
+        }
+
+        // Log request
+        console.log(`[HTTP] ${config.method?.toUpperCase()} ${config.url}`);
+        if (config.data) {
+          console.log("[HTTP] Request body:", config.data);
+        }
+
+        return config;
+      },
+      (error) => {
+        console.error("[HTTP] Request interceptor error:", error);
+        return Promise.reject(error);
+      }
+    );
+
+    // Response interceptor
+    this.axiosInstance.interceptors.response.use(
+      (response) => {
+        console.log(`[HTTP] Response status: ${response.status} ${response.statusText}`);
+        console.log("[HTTP] Response data:", response.data);
+        return response;
+      },
+      (error: AxiosError) => {
+        if (error.response) {
+          // Server responded with error status
+          console.error(
+            `[HTTP] Response error: ${error.response.status} ${error.response.statusText}`
+          );
+          console.error("[HTTP] Error data:", error.response.data);
+        } else if (error.request) {
+          // Request made but no response received
+          console.error("[HTTP] No response received:", error.message);
+        } else {
+          // Error setting up request
+          console.error("[HTTP] Request setup error:", error.message);
+        }
+        return Promise.reject(error);
+      }
+    );
+  }
+
+  setToken(token: string | null): void {
+    this.token = token;
+  }
+
+  getToken(): string | null {
+    return this.token;
+  }
+
+  async request<T>(
+    endpoint: string,
+    config: AxiosRequestConfig = {}
+  ): Promise<ApiResponse<T>> {
+    try {
+      const response = await this.axiosInstance.request<ApiResponse<T>>({
+        url: endpoint,
+        ...config,
+      });
+
+      // If response is already in ApiResponse format, return it
+      if (response.data && typeof response.data === "object" && "success" in response.data) {
+        return response.data;
+      }
+
+      // Otherwise wrap it in ApiResponse format
+      return {
+        success: true,
+        data: response.data as T,
+      };
+    } catch (error) {
+      const axiosError = error as AxiosError<ApiResponse<T>>;
+
+      // If server responded with an error
+      if (axiosError.response?.data) {
+        const errorData = axiosError.response.data;
+
+        // If error is already in ApiResponse format
+        if (errorData && typeof errorData === "object" && "error" in errorData) {
+          return errorData as ApiResponse<T>;
+        }
+
+        // Otherwise format it
+        return {
+          success: false,
+          error: {
+            code: "SERVER_ERROR",
+            message: "Server returned an error",
+            details: JSON.stringify(errorData),
+          },
+        };
+      }
+
+      // Network error (no response)
+      if (axiosError.request) {
+        return {
+          success: false,
+          error: {
+            code: "NETWORK_ERROR",
+            message: "Network request failed. Please check your connection.",
+            details: axiosError.message,
+          },
+        };
+      }
+
+      // Request setup error
+      return {
+        success: false,
+        error: {
+          code: "REQUEST_ERROR",
+          message: "Failed to setup request",
+          details: axiosError.message,
+        },
+      };
+    }
+  }
+
+  async get<T>(endpoint: string, config?: AxiosRequestConfig): Promise<ApiResponse<T>> {
+    return this.request<T>(endpoint, { ...config, method: "GET" });
+  }
+
+  async post<T>(
+    endpoint: string,
+    body?: unknown,
+    config?: AxiosRequestConfig
+  ): Promise<ApiResponse<T>> {
+    return this.request<T>(endpoint, {
+      ...config,
+      method: "POST",
+      data: body,
+    });
+  }
+
+  async put<T>(
+    endpoint: string,
+    body?: unknown,
+    config?: AxiosRequestConfig
+  ): Promise<ApiResponse<T>> {
+    return this.request<T>(endpoint, {
+      ...config,
+      method: "PUT",
+      data: body,
+    });
+  }
+
+  async delete<T>(endpoint: string, config?: AxiosRequestConfig): Promise<ApiResponse<T>> {
+    return this.request<T>(endpoint, { ...config, method: "DELETE" });
+  }
+}
+
+export const httpClient = new HttpClient();

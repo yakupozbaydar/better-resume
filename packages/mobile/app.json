@@ -1,0 +1,74 @@
+{
+  "expo": {
+    "name": "hexa-ai",
+    "slug": "hexa-ai",
+    "scheme": "hexa-ai",
+    "experiments": {
+      "tsconfigPaths": true,
+      "typedRoutes": true
+    },
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.pollux06.hexaai",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Hexa AI uygulaması, fotoğraf yükleyebilmeniz için fotoğraf galerinize erişim izni istiyor.",
+        "NSCameraUsageDescription": "Hexa AI uygulaması, fotoğraf çekebilmeniz için kamera erişim izni istiyor.",
+        "NSPhotoLibraryAddUsageDescription": "Hexa AI uygulaması, çektiğiniz fotoğrafları kaydedebilmeniz için fotoğraf galerinize erişim izni istiyor."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO"
+      ],
+      "package": "com.pollux06.hexaai"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "apiUrl": "http://192.168.1.100:5001",
+      "router": {},
+      "eas": {
+        "projectId": "hexa-ai-project-id"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-localization",
+      "expo-build-properties",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Hexa AI uygulaması, fotoğraf yükleyebilmeniz için fotoğraf galerinize erişim izni istiyor.",
+          "cameraPermission": "Hexa AI uygulaması, fotoğraf çekebilmeniz için kamera erişim izni istiyor."
+        }
+      ],
+      [
+        "react-native-edge-to-edge",
+        {
+          "parentTheme": "Default",
+          "enforceNavigationBarContrast": false
+        }
+      ]
+    ],
+    "owner": "pollux06"
+  }
+}

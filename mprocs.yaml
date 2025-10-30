@@ -1,0 +1,8 @@
+procs:
+  mobile:
+    cwd: ./packages/mobile
+    shell: yarn start
+  
+  backend:
+    cwd: ./packages/backend
+    shell: yarn dev

@@ -1,0 +1,80 @@
+{
+  "name": "@hexa-ai/mobile",
+  "version": "1.0.0",
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start --dev-client",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "web": "expo start --web",
+    "dev": "expo start",
+    "lint": "eslint . || true"
+  },
+  "dependencies": {
+    "@expo/vector-icons": "^14.1.0",
+    "@gorhom/bottom-sheet": "^5.2.6",
+    "@gorhom/portal": "^1.0.14",
+    "@hexa-ai/shared": "1.0.0",
+    "@hookform/resolvers": "^5.1.1",
+    "@legendapp/state": "^3.0.0-beta.30",
+    "@react-native-community/datetimepicker": "8.4.1",
+    "@react-native-picker/picker": "2.11.1",
+    "@react-navigation/bottom-tabs": "^7.2.0",
+    "@react-navigation/native": "^7.0.14",
+    "@react-navigation/native-stack": "^7.2.0",
+    "@shopify/react-native-skia": "v2.0.0-next.4",
+    "@tanstack/react-query": "^5.71.1",
+    "axios": "^1.12.2",
+    "expo": "^53.0.0",
+    "expo-blur": "~14.1.5",
+    "expo-build-properties": "~0.14.8",
+    "expo-clipboard": "~7.1.5",
+    "expo-constants": "~17.1.7",
+    "expo-dev-client": "~5.2.4",
+    "expo-font": "~13.3.2",
+    "expo-haptics": "~14.1.4",
+    "expo-image": "~2.4.1",
+    "expo-image-picker": "~16.1.4",
+    "expo-linear-gradient": "~14.1.5",
+    "expo-linking": "~7.1.7",
+    "expo-localization": "~16.1.6",
+    "expo-router": "~5.1.7",
+    "expo-status-bar": "~2.2.3",
+    "i18n-js": "^4.5.1",
+    "nativewind": "^2.0.11",
+    "react": "19.0.0",
+    "react-hook-form": "^7.60.0",
+    "react-icomoon": "^2.6.1",
+    "react-native": "0.79.6",
+    "react-native-dropdown-picker": "^5.4.6",
+    "react-native-edge-to-edge": "1.6.0",
+    "react-native-gesture-handler": "~2.24.0",
+    "react-native-keyboard-controller": "1.18.5",
+    "react-native-mmkv": "^3.2.0",
+    "react-native-reanimated": "~3.17.4",
+    "react-native-safe-area-context": "5.4.0",
+    "react-native-screens": "~4.11.1",
+    "react-native-svg": "15.11.2",
+    "zod": "^4.0.5"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@papyonlab/eslint-config": "^2.0.0",
+    "@types/react": "~19.0.10",
+    "babel-plugin-module-resolver": "^5.0.2",
+    "tailwindcss": "3.3.2",
+    "typescript": "~5.8.3"
+  },
+  "expo": {
+    "doctor": {
+      "reactNativeDirectoryCheck": {
+        "exclude": [
+          "@gorhom/portal",
+          "@gorhom/bottom-sheet",
+          "react-native-dropdown-picker"
+        ],
+        "listUnknownPackages": false
+      }
+    }
+  }
+}
