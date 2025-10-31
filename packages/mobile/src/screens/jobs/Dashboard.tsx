@@ -165,7 +165,7 @@ export function Dashboard() {
       color: colors.primary,
       action: () => {
         lightHaptic();
-        router.push("/jobs/add-job");
+        router.push("/(tabs)/jobs/add-job");
       },
     },
     {
@@ -176,7 +176,7 @@ export function Dashboard() {
       color: colors.blue,
       action: () => {
         lightHaptic();
-        router.push("/cv/edit");
+        router.push("/(tabs)/cv/edit-cv");
       },
     },
     {
@@ -187,7 +187,7 @@ export function Dashboard() {
       color: colors.yellow,
       action: () => {
         lightHaptic();
-        router.push("/jobs");
+        router.push("/(tabs)/jobs");
       },
     },
     {
@@ -198,14 +198,14 @@ export function Dashboard() {
       color: colors.success,
       action: () => {
         lightHaptic();
-        router.push("/applications");
+        router.push("/(tabs)/applications");
       },
     },
   ];
 
   const handleJobPress = (jobId: string) => {
     lightHaptic();
-    router.push(`/jobs/${jobId}`);
+    router.push(`/(tabs)/jobs/${jobId}`);
   };
 
   const handleRefresh = () => {
@@ -301,7 +301,7 @@ export function Dashboard() {
             <TouchableOpacity
               onPress={() => {
                 lightHaptic();
-                router.push("/jobs");
+                router.push("/(tabs)/jobs");
               }}
             >
               <Text className="text-primary text-sm font-medium">Tümünü Gör</Text>
@@ -326,7 +326,7 @@ export function Dashboard() {
             </View>
           </View>
           <TouchableOpacity
-            onPress={() => router.push("/cv/generate")}
+            onPress={() => router.push("/(tabs)/cv/create-cv")}
             className="bg-primary rounded-xl py-2 items-center"
           >
             <Text className="text-white font-semibold text-sm">CV Optimizasyon Önerisini Gör</Text>

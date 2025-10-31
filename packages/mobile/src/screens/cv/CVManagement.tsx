@@ -257,7 +257,7 @@ export function CVManagement() {
 
   const handleEditCV = () => {
     lightHaptic();
-    router.push("/cv/edit");
+    router.push("/(tabs)/cv/edit-cv");
   };
 
   const handleSelectTemplate = () => {
@@ -266,7 +266,7 @@ export function CVManagement() {
 
   const handleGenerateCV = () => {
     lightHaptic();
-    router.push("/cv/generate");
+    router.push("/(tabs)/cv/create-cv");
   };
 
   return (
@@ -373,7 +373,7 @@ export function CVManagement() {
                   <VersionCard
                     key={version.id}
                     version={version}
-                    onPress={() => router.push(`/cv/versions/${version.id}`)}
+                    onPress={() => router.push("/(tabs)/cv/versions")}
                   />
                 ))
               )}

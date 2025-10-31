@@ -192,12 +192,12 @@ export function JobsList() {
 
   const handleJobPress = (jobId: string) => {
     lightHaptic();
-    router.push(`/jobs/${jobId}`);
+    router.push(`/(tabs)/jobs/${jobId}`);
   };
 
   const handleAddJob = () => {
     lightHaptic();
-    router.push("/jobs/add-job");
+    router.push("/(tabs)/jobs/add-job");
   };
 
   return (
