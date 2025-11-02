@@ -10,7 +10,54 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Icon } from "@/components/Icon";
 import { colors } from "@/style/colors";
+import { TABBAR_PADDING } from "@/components/CustomTabBar";
 import { authState$ } from "@/store/auth.state";
+
+interface InputFieldProps {
+  label: string;
+  value: string;
+  onChangeText: (text: string) => void;
+  placeholder?: string;
+  keyboardType?: "default" | "email-address" | "phone-pad";
+  editable: boolean;
+  icon: string;
+}
+
+const InputField = ({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  keyboardType = "default",
+  editable,
+  icon,
+}: InputFieldProps) => (
+  <View className="mb-5">
+    <Text className="text-sm font-semibold text-gray-900 mb-3">{label}</Text>
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        borderWidth: 1,
+        borderColor: editable ? colors.primary : "#E5E7EB",
+        borderRadius: 12,
+        paddingHorizontal: 14,
+        backgroundColor: editable ? "#F8F9FE" : "#F9FAFB",
+      }}
+    >
+      <Icon icon={icon} size={20} color={colors.primary} />
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        editable={editable}
+        keyboardType={keyboardType}
+        placeholder={placeholder}
+        placeholderTextColor={colors.textLight}
+        className="flex-1 ml-3 py-4 text-gray-900 font-medium"
+      />
+    </View>
+  </View>
+);
 
 export const PersonalInfo = () => {
   const { top } = useSafeAreaInsets();
@@ -27,86 +74,124 @@ export const PersonalInfo = () => {
   };
 
   return (
-    <ScrollView className="flex-1 bg-white">
+    <ScrollView
+      className="flex-1 bg-white"
+      contentContainerStyle={{ paddingBottom: TABBAR_PADDING }}
+      showsVerticalScrollIndicator={false}
+    >
       {/* Header */}
       <View
         style={{
-          paddingTop: top + 20,
+          paddingTop: top + 16,
           paddingHorizontal: 20,
-          paddingBottom: 20,
-          backgroundColor: colors.primary,
+          paddingBottom: 16,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "flex-start",
+          gap: 12,
         }}
       >
-        <View className="flex-row items-center mb-4">
-          <TouchableOpacity onPress={() => router.back()}>
-            <Icon icon="arrow-left" size={24} color="white" />
-          </TouchableOpacity>
-          <Text className="text-white text-2xl font-bold ml-3 flex-1">
-            Kişisel Bilgiler
-          </Text>
-        </View>
+        <TouchableOpacity onPress={() => router.back()} activeOpacity={0.7}>
+          <Icon icon="arrow-left" size={24} color={colors.primary} />
+        </TouchableOpacity>
+        <Text className="text-2xl font-bold text-gray-900 flex-1">
+          Kişisel Bilgiler
+        </Text>
       </View>
 
-      <View className="p-5">
-        {/* Name Field */}
-        <View className="mb-6">
-          <Text className="text-gray-700 font-semibold mb-2">Ad Soyad</Text>
-          <TextInput
+      <View style={{ paddingHorizontal: 20, paddingVertical: 24 }}>
+        {/* Info Card */}
+        <View className="bg-white rounded-2xl p-5 shadow-sm mb-8" style={{ borderWidth: 1, borderColor: "#F0F0F0" }}>
+          <View className="flex-row items-center mb-6">
+            <View
+              style={{
+                width: 50,
+                height: 50,
+                borderRadius: 25,
+                backgroundColor: colors.primaryLight,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Icon icon="person" size={24} color={colors.primary} />
+            </View>
+            <View className="ml-4 flex-1">
+              <Text className="text-base font-bold text-gray-900">
+                {user?.fullName || "Kullanıcı"}
+              </Text>
+              <Text className="text-sm text-gray-500 mt-1">
+                Hesap Bilgileri
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Form Fields */}
+        <View className="bg-white rounded-2xl p-6 shadow-sm" style={{ borderWidth: 1, borderColor: "#F0F0F0" }}>
+          <InputField
+            label="Ad Soyad"
             value={formData.fullName}
             onChangeText={(text) =>
               setFormData({ ...formData, fullName: text })
             }
+            placeholder="Ad ve soyadınızı girin"
             editable={isEditing}
-            className="border border-gray-300 rounded-lg px-4 py-3 text-gray-900"
-            placeholderTextColor={colors.textLight}
+            icon="person"
           />
-        </View>
 
-        {/* Email Field */}
-        <View className="mb-6">
-          <Text className="text-gray-700 font-semibold mb-2">E-posta</Text>
-          <TextInput
+          <InputField
+            label="E-posta"
             value={formData.email}
             onChangeText={(text) => setFormData({ ...formData, email: text })}
-            editable={isEditing}
+            placeholder="E-posta adresiniz"
             keyboardType="email-address"
-            className="border border-gray-300 rounded-lg px-4 py-3 text-gray-900"
-            placeholderTextColor={colors.textLight}
+            editable={isEditing}
+            icon="envelope"
           />
-        </View>
 
-        {/* Phone Field */}
-        <View className="mb-6">
-          <Text className="text-gray-700 font-semibold mb-2">Telefon</Text>
-          <TextInput
+          <InputField
+            label="Telefon"
             value={formData.phone}
             onChangeText={(text) => setFormData({ ...formData, phone: text })}
-            editable={isEditing}
+            placeholder="Telefon numaranız"
             keyboardType="phone-pad"
-            className="border border-gray-300 rounded-lg px-4 py-3 text-gray-900"
-            placeholderTextColor={colors.textLight}
+            editable={isEditing}
+            icon="phone"
           />
         </View>
 
-        {/* Action Button */}
-        {isEditing ? (
+        {/* Action Buttons */}
+        <View className="mt-8 flex-row gap-3">
+          {isEditing && (
+            <TouchableOpacity
+              onPress={() => setIsEditing(false)}
+              className="flex-1 bg-gray-100 rounded-xl py-4 items-center"
+              activeOpacity={0.7}
+            >
+              <Text
+                className="font-semibold text-base"
+                style={{ color: colors.primary }}
+              >
+                İptal
+              </Text>
+            </TouchableOpacity>
+          )}
           <TouchableOpacity
-            onPress={handleSave}
-            className="bg-green-500 rounded-lg py-4 items-center"
+            onPress={isEditing ? handleSave : () => setIsEditing(true)}
+            className="flex-1 rounded-xl py-4 items-center flex-row justify-center"
+            style={{ backgroundColor: colors.primary }}
+            activeOpacity={0.8}
           >
-            <Text className="text-white font-semibold text-base">Kaydet</Text>
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity
-            onPress={() => setIsEditing(true)}
-            className="bg-blue-500 rounded-lg py-4 items-center flex-row justify-center"
-          >
-            <Icon icon="pencil" size={20} color="white" />
+            <Icon
+              icon={isEditing ? "check" : "pencil"}
+              size={20}
+              color="white"
+            />
             <Text className="text-white font-semibold text-base ml-2">
-              Düzenle
+              {isEditing ? "Kaydet" : "Düzenle"}
             </Text>
           </TouchableOpacity>
-        )}
+        </View>
       </View>
     </ScrollView>
   );

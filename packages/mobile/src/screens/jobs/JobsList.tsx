@@ -102,7 +102,9 @@ function JobCard({ job, onPress }: JobCardProps) {
     >
       <View className="flex-row justify-between items-start mb-2">
         <View className="flex-1">
-          <Text className="text-textPrimary font-bold text-base">{job.title}</Text>
+          <Text className="text-textPrimary font-bold text-base">
+            {job.title}
+          </Text>
           <Text className="text-textSecondary text-sm mt-1">{job.company}</Text>
         </View>
         <View
@@ -118,10 +120,10 @@ function JobCard({ job, onPress }: JobCardProps) {
             {job.status === "open"
               ? "Açık"
               : job.status === "viewed"
-              ? "Görüldü"
-              : job.status === "applied"
-              ? "Başvuruldu"
-              : "Kapandı"}
+                ? "Görüldü"
+                : job.status === "applied"
+                  ? "Başvuruldu"
+                  : "Kapandı"}
           </Text>
         </View>
       </View>
@@ -129,16 +131,22 @@ function JobCard({ job, onPress }: JobCardProps) {
       <View className="flex-row flex-wrap gap-2 mb-3">
         <View className="flex-row items-center bg-gray100 rounded-full px-3 py-1">
           <Icon icon="briefcase" size={12} color={colors.gray700} />
-          <Text className="text-xs text-gray700 ml-1">{jobTypeText[job.jobType]}</Text>
+          <Text className="text-xs text-gray700 ml-1">
+            {jobTypeText[job.jobType]}
+          </Text>
         </View>
         <View className="flex-row items-center bg-gray100 rounded-full px-3 py-1">
-          <Icon icon={workModelIcon[job.workModel]} size={12} color={colors.gray700} />
+          <Icon
+            icon={workModelIcon[job.workModel]}
+            size={12}
+            color={colors.gray700}
+          />
           <Text className="text-xs text-gray700 ml-1">
             {job.workModel === "remote"
               ? "Uzaktan"
               : job.workModel === "on-site"
-              ? "Ofiste"
-              : "Hibrit"}
+                ? "Ofiste"
+                : "Hibrit"}
           </Text>
         </View>
       </View>
@@ -154,7 +162,9 @@ function JobCard({ job, onPress }: JobCardProps) {
         {job.salaryRange && (
           <View>
             <Text className="text-gray600 text-xs mb-1">Maaş</Text>
-            <Text className="text-primary font-semibold text-sm">{job.salaryRange}</Text>
+            <Text className="text-primary font-semibold text-sm">
+              {job.salaryRange}
+            </Text>
           </View>
         )}
       </View>
@@ -162,7 +172,9 @@ function JobCard({ job, onPress }: JobCardProps) {
       {job.isAnalyzed && (
         <View className="mt-3 pt-3 border-t border-gray200 flex-row items-center">
           <Icon icon="checkmark-circle" size={14} color={colors.success} />
-          <Text className="text-success text-xs ml-1 font-medium">Analiz Yapıldı</Text>
+          <Text className="text-success text-xs ml-1 font-medium">
+            Analiz Yapıldı
+          </Text>
         </View>
       )}
     </TouchableOpacity>
@@ -174,7 +186,9 @@ export function JobsList() {
   const [searchQuery, setSearchQuery] = useState("");
   const [jobs, setJobs] = useState<JobListing[]>(MOCK_JOBS);
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedFilter, setSelectedFilter] = useState<"all" | "open" | "analyzed">("all");
+  const [selectedFilter, setSelectedFilter] = useState<
+    "all" | "open" | "analyzed"
+  >("all");
 
   const filteredJobs = jobs.filter((job) => {
     const matchesSearch =
@@ -206,8 +220,12 @@ export function JobsList() {
       <View className="px-5 pt-4 pb-3 bg-gray50">
         <View className="flex-row items-center justify-between mb-4">
           <View>
-            <Text className="text-textPrimary text-2xl font-bold">İş İlanları</Text>
-            <Text className="text-textSecondary text-sm mt-1">{jobs.length} iş ilanı</Text>
+            <Text className="text-textPrimary text-2xl font-bold">
+              İş İlanları
+            </Text>
+            <Text className="text-textSecondary text-sm mt-1">
+              {jobs.length} iş ilanı
+            </Text>
           </View>
           <TouchableOpacity
             className="bg-primary rounded-full w-10 h-10 items-center justify-center"
@@ -233,39 +251,43 @@ export function JobsList() {
       </View>
 
       {/* Filters */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        className="px-5 py-3 bg-white border-b border-gray200"
-        contentContainerStyle={{ gap: 8 }}
-      >
-        {[
-          { id: "all", label: "Tümü" },
-          { id: "open", label: "Açık" },
-          { id: "analyzed", label: "Analiz Yapılanlar" },
-        ].map((filter) => (
-          <TouchableOpacity
-            key={filter.id}
-            onPress={() => {
-              setSelectedFilter(filter.id as any);
-              lightHaptic();
-            }}
-            className={`px-4 py-2 rounded-full border ${
-              selectedFilter === filter.id
-                ? "bg-primary border-primary"
-                : "bg-white border-gray200"
-            }`}
-          >
-            <Text
-              className={`text-sm font-medium ${
-                selectedFilter === filter.id ? "text-white" : "text-textPrimary"
+      <View className="px-5 py-4 gap-3">
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          className="bg-white"
+          contentContainerStyle={{ gap: 8 }}
+        >
+          {[
+            { id: "all", label: "Tümü" },
+            { id: "open", label: "Açık" },
+            { id: "analyzed", label: "Analiz Yapılanlar" },
+          ].map((filter) => (
+            <TouchableOpacity
+              key={filter.id}
+              onPress={() => {
+                setSelectedFilter(filter.id as any);
+                lightHaptic();
+              }}
+              className={`px-4 py-2 rounded-full border ${
+                selectedFilter === filter.id
+                  ? "bg-primary border-primary"
+                  : "bg-white border-gray200"
               }`}
             >
-              {filter.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
+              <Text
+                className={`text-sm font-medium ${
+                  selectedFilter === filter.id
+                    ? "text-white"
+                    : "text-textPrimary"
+                }`}
+              >
+                {filter.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
 
       {/* Jobs List */}
       {isLoading ? (
@@ -289,7 +311,9 @@ export function JobsList() {
         <FlatList
           data={filteredJobs}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) => <JobCard job={item} onPress={handleJobPress} />}
+          renderItem={({ item }) => (
+            <JobCard job={item} onPress={handleJobPress} />
+          )}
           contentContainerStyle={{
             padding: 20,
             paddingBottom: TABBAR_PADDING,

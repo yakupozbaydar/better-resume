@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Icon } from "@/components/Icon";
 import { colors } from "@/style/colors";
+import { TABBAR_PADDING } from "@/components/CustomTabBar";
 
 export const About = () => {
   const { top } = useSafeAreaInsets();
@@ -21,140 +22,278 @@ export const About = () => {
   };
 
   return (
-    <ScrollView className="flex-1 bg-white">
+    <ScrollView
+      className="flex-1 bg-gray-50"
+      contentContainerStyle={{ paddingBottom: TABBAR_PADDING }}
+      showsVerticalScrollIndicator={false}
+    >
       {/* Header */}
       <View
         style={{
-          paddingTop: top + 20,
+          paddingTop: top + 16,
           paddingHorizontal: 20,
-          paddingBottom: 20,
-          backgroundColor: colors.primary,
+          paddingBottom: 16,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "flex-start",
+          gap: 12,
         }}
       >
-        <View className="flex-row items-center mb-4">
-          <TouchableOpacity onPress={() => router.back()}>
-            <Icon icon="arrow-left" size={24} color="white" />
-          </TouchableOpacity>
-          <Text className="text-white text-2xl font-bold ml-3 flex-1">
-            Hakkında
-          </Text>
-        </View>
+        <TouchableOpacity onPress={() => router.back()} activeOpacity={0.7}>
+          <Icon icon="arrow-left" size={24} color={colors.primary} />
+        </TouchableOpacity>
+        <Text className="text-2xl font-bold text-gray-900 flex-1">
+          Hakkında
+        </Text>
       </View>
 
-      <View className="p-5">
-        {/* App Info */}
-        <View className="items-center mb-8 pt-4">
-          <View className="bg-primary rounded-full p-6 mb-4">
-            <Text className="text-white text-4xl font-bold">BR</Text>
+      <View style={{ paddingHorizontal: 20, paddingVertical: 24 }}>
+        {/* App Info Card */}
+        <View
+          className="bg-white rounded-2xl p-8 mb-8 items-center shadow-sm"
+          style={{
+            borderWidth: 1,
+            borderColor: "#F0F0F0",
+          }}
+        >
+          <View
+            style={{
+              width: 80,
+              height: 80,
+              borderRadius: 20,
+              backgroundColor: colors.primary,
+              alignItems: "center",
+              justifyContent: "center",
+              marginBottom: 16,
+            }}
+          >
+            <Text className="text-white text-5xl font-bold">BR</Text>
           </View>
-          <Text className="text-2xl font-bold text-gray-900">BetterResume</Text>
-          <Text className="text-gray-600 mt-2">Versiyon 1.0.0</Text>
+          <Text className="text-3xl font-bold text-gray-900">BetterResume</Text>
+          <Text className="text-gray-600 mt-2 font-medium">Versiyon 1.0.0</Text>
+          <Text className="text-gray-500 text-xs mt-4 text-center">
+            İş arayanlar için tasarlanmış profesyonel mobil uygulama
+          </Text>
         </View>
 
         {/* Description */}
-        <View className="bg-gray-50 rounded-xl p-4 mb-6">
-          <Text className="text-gray-800 leading-6">
+        <View
+          className="bg-white rounded-2xl p-5 mb-8 shadow-sm"
+          style={{
+            borderWidth: 1,
+            borderColor: "#F0F0F0",
+          }}
+        >
+          <Text className="text-gray-800 leading-6 text-sm">
             BetterResume, iş arayanlar için tasarlanmış bir mobil uygulamadır.
-            CV oluşturable, iş ilanlarını takip edebilir ve başvurularınızı
-            yönetebilirsiniz.
+            Profesyonel CV oluşturabilir, iş ilanlarını takip edebilir ve
+            başvurularınızı etkili bir şekilde yönetebilirsiniz.
           </Text>
         </View>
 
         {/* Features */}
-        <View className="mb-6">
-          <Text className="text-lg font-bold text-gray-900 mb-4">
-            ✨ Özellikler
-          </Text>
-          <FeatureItem
-            icon="document"
-            title="CV Oluşturma"
-            description="Profesyonel CV şablonları"
-          />
-          <FeatureItem
-            icon="briefcase"
-            title="İş İlanları"
-            description="Binlerce iş fırsatı keşfedin"
-          />
-          <FeatureItem
-            icon="checkbox-marked"
-            title="Başvuru Takibi"
-            description="Tüm başvurularınızı yönetin"
-          />
-          <FeatureItem
-            icon="target"
-            title="Kariyer Danışmanlığı"
-            description="AI destekli öneriler al"
-          />
+        <View className="mb-8">
+          <View className="flex-row items-center mb-4">
+            <View
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 8,
+                backgroundColor: colors.primaryLight,
+                alignItems: "center",
+                justifyContent: "center",
+                marginRight: 10,
+              }}
+            >
+              <Icon icon="star" size={18} color={colors.primary} />
+            </View>
+            <Text className="text-lg font-bold text-gray-900">Özellikler</Text>
+          </View>
+          <View className="bg-white rounded-2xl overflow-hidden shadow-sm" style={{ borderWidth: 1, borderColor: "#F0F0F0" }}>
+            <FeatureItem
+              icon="document"
+              title="CV Oluşturma"
+              description="Profesyonel şablonlar"
+            />
+            <FeatureItem
+              icon="briefcase"
+              title="İş İlanları"
+              description="Binlerce fırsat keşfet"
+            />
+            <FeatureItem
+              icon="check-circle"
+              title="Başvuru Takibi"
+              description="Tüm başvurularını yönet"
+            />
+            <FeatureItem
+              icon="star"
+              title="Kariyer Danışmanlığı"
+              description="AI destekli öneriler"
+              isLast
+            />
+          </View>
         </View>
 
         {/* Social Links */}
-        <View className="mb-6">
-          <Text className="text-lg font-bold text-gray-900 mb-4">
-            🔗 Bağlantılar
-          </Text>
-          <TouchableOpacity
-            onPress={() =>
-              handleOpenURL("https://www.betterresume.com")
-            }
-            className="flex-row items-center bg-white border border-gray-200 rounded-lg p-4 mb-3"
-          >
-            <Icon icon="globe" size={20} color={colors.primary} />
-            <View className="flex-1 ml-3">
-              <Text className="text-gray-900 font-semibold">Website</Text>
-              <Text className="text-gray-600 text-sm">
-                www.betterresume.com
-              </Text>
+        <View className="mb-8">
+          <View className="flex-row items-center mb-4">
+            <View
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 8,
+                backgroundColor: colors.primaryLight,
+                alignItems: "center",
+                justifyContent: "center",
+                marginRight: 10,
+              }}
+            >
+              <Icon icon="arrow-top-right-on-square" size={18} color={colors.primary} />
             </View>
-            <Icon icon="chevron-right" size={20} color={colors.textLight} />
-          </TouchableOpacity>
+            <Text className="text-lg font-bold text-gray-900">Bağlantılar</Text>
+          </View>
+          <View className="bg-white rounded-2xl overflow-hidden shadow-sm" style={{ borderWidth: 1, borderColor: "#F0F0F0" }}>
+            <TouchableOpacity
+              onPress={() =>
+                handleOpenURL("https://www.betterresume.com")
+              }
+              activeOpacity={0.7}
+              className="flex-row items-center justify-between p-4 border-b"
+              style={{ borderColor: "#F3F4F6" }}
+            >
+              <View className="flex-row items-center flex-1">
+                <View
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 10,
+                    backgroundColor: colors.primaryLight,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginRight: 12,
+                  }}
+                >
+                  <Icon icon="globe-alt" size={20} color={colors.primary} />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-gray-900 font-semibold">Website</Text>
+                  <Text className="text-gray-600 text-xs mt-1">
+                    www.betterresume.com
+                  </Text>
+                </View>
+              </View>
+              <Icon icon="chevron-right" size={20} color={colors.textLight} />
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            onPress={() =>
-              handleOpenURL(
-                "https://twitter.com/betterresume"
-              )
-            }
-            className="flex-row items-center bg-white border border-gray-200 rounded-lg p-4 mb-3"
-          >
-            <Icon icon="twitter" size={20} color="#1DA1F2" />
-            <View className="flex-1 ml-3">
-              <Text className="text-gray-900 font-semibold">Twitter</Text>
-              <Text className="text-gray-600 text-sm">@betterresume</Text>
-            </View>
-            <Icon icon="chevron-right" size={20} color={colors.textLight} />
-          </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() =>
+                handleOpenURL(
+                  "https://twitter.com/betterresume"
+                )
+              }
+              activeOpacity={0.7}
+              className="flex-row items-center justify-between p-4 border-b"
+              style={{ borderColor: "#F3F4F6" }}
+            >
+              <View className="flex-row items-center flex-1">
+                <View
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 10,
+                    backgroundColor: "#E0F2FE",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginRight: 12,
+                  }}
+                >
+                  <Icon icon="newspaper" size={20} color="#1DA1F2" />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-gray-900 font-semibold">Twitter</Text>
+                  <Text className="text-gray-600 text-xs mt-1">
+                    @betterresume
+                  </Text>
+                </View>
+              </View>
+              <Icon icon="chevron-right" size={20} color={colors.textLight} />
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            onPress={() => handleOpenURL("https://www.linkedin.com/company/betterresume")}
-            className="flex-row items-center bg-white border border-gray-200 rounded-lg p-4"
-          >
-            <Icon icon="linkedin" size={20} color="#0077B5" />
-            <View className="flex-1 ml-3">
-              <Text className="text-gray-900 font-semibold">LinkedIn</Text>
-              <Text className="text-gray-600 text-sm">/company/betterresume</Text>
-            </View>
-            <Icon icon="chevron-right" size={20} color={colors.textLight} />
-          </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => handleOpenURL("https://www.linkedin.com/company/betterresume")}
+              activeOpacity={0.7}
+              className="flex-row items-center justify-between p-4"
+            >
+              <View className="flex-row items-center flex-1">
+                <View
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 10,
+                    backgroundColor: "#EFF6FF",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginRight: 12,
+                  }}
+                >
+                  <Icon icon="briefcase" size={20} color="#0077B5" />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-gray-900 font-semibold">LinkedIn</Text>
+                  <Text className="text-gray-600 text-xs mt-1">
+                    /company/betterresume
+                  </Text>
+                </View>
+              </View>
+              <Icon icon="chevron-right" size={20} color={colors.textLight} />
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Legal */}
-        <View className="bg-gray-50 rounded-xl p-4 mb-6">
-          <Text className="text-gray-900 font-semibold mb-3">Yasal</Text>
-          <TouchableOpacity className="flex-row items-center py-2 border-b border-gray-200">
-            <Text className="text-gray-700 flex-1">Gizlilik Politikası</Text>
-            <Icon icon="chevron-right" size={16} color={colors.textLight} />
-          </TouchableOpacity>
-          <TouchableOpacity className="flex-row items-center py-2">
-            <Text className="text-gray-700 flex-1">
-              Hizmet Şartları
-            </Text>
-            <Icon icon="chevron-right" size={16} color={colors.textLight} />
-          </TouchableOpacity>
+        <View className="mb-8">
+          <View className="flex-row items-center mb-4">
+            <View
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 8,
+                backgroundColor: colors.primaryLight,
+                alignItems: "center",
+                justifyContent: "center",
+                marginRight: 10,
+              }}
+            >
+              <Icon icon="document-text" size={18} color={colors.primary} />
+            </View>
+            <Text className="text-lg font-bold text-gray-900">Yasal</Text>
+          </View>
+          <View className="bg-white rounded-2xl overflow-hidden shadow-sm" style={{ borderWidth: 1, borderColor: "#F0F0F0" }}>
+            <TouchableOpacity
+              activeOpacity={0.7}
+              className="flex-row items-center justify-between p-4 border-b"
+              style={{ borderColor: "#F3F4F6" }}
+            >
+              <Text className="text-gray-900 font-semibold">
+                Gizlilik Politikası
+              </Text>
+              <Icon icon="chevron-right" size={16} color={colors.textLight} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              activeOpacity={0.7}
+              className="flex-row items-center justify-between p-4"
+            >
+              <Text className="text-gray-900 font-semibold">
+                Hizmet Şartları
+              </Text>
+              <Icon icon="chevron-right" size={16} color={colors.textLight} />
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Copyright */}
         <View className="items-center mb-4">
-          <Text className="text-gray-500 text-sm">
+          <Text className="text-gray-500 text-xs">
             © 2024 BetterResume. Tüm hakları saklıdır.
           </Text>
         </View>
@@ -167,15 +306,32 @@ function FeatureItem({
   icon,
   title,
   description,
+  isLast,
 }: {
   icon: string;
   title: string;
   description: string;
+  isLast?: boolean;
 }) {
   return (
-    <View className="flex-row items-center mb-4 bg-white p-3 rounded-lg border border-gray-100">
-      <View className="bg-primary rounded-full p-2 mr-3">
-        <Icon icon={icon} size={20} color="white" />
+    <View
+      className={`flex-row items-center p-4 ${!isLast ? "border-b" : ""}`}
+      style={{
+        borderColor: "#F3F4F6",
+      }}
+    >
+      <View
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: 10,
+          backgroundColor: colors.primaryLight,
+          alignItems: "center",
+          justifyContent: "center",
+          marginRight: 12,
+        }}
+      >
+        <Icon icon={icon} size={20} color={colors.primary} />
       </View>
       <View className="flex-1">
         <Text className="text-gray-900 font-semibold text-sm">{title}</Text>

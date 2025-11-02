@@ -3,7 +3,7 @@ version: '3.8'
 services:
   postgres:
     image: postgres:15-alpine
-    container_name: jobmatch-postgres
+    container_name: jobmatcher-postgres
     environment:
       POSTGRES_DB: jobmatch_db
       POSTGRES_USER: postgres
@@ -13,7 +13,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
-      - jobmatch-network
+      - jobmatcher-network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 10s
@@ -22,13 +22,13 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: jobmatch-redis
+    container_name: jobmatcher-redis
     ports:
       - "6379:6379"
     volumes:
       - redis_data:/data
     networks:
-      - jobmatch-network
+      - jobmatcher-network
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -37,14 +37,14 @@ services:
 
   api:
     build: .
-    container_name: jobmatch-api
+    container_name: jobmatcher-api
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
     ports:
-      - "5000:5000"
+      - "5001:5000"
     environment:
       NODE_ENV: development
       PORT: 5000
@@ -64,7 +64,7 @@ services:
       - ./uploads:/usr/src/app/uploads
       - ./logs:/usr/src/app/logs
     networks:
-      - jobmatch-network
+      - jobmatcher-network
     command: npm run dev
 
 volumes:
@@ -72,5 +72,5 @@ volumes:
   redis_data:
 
 networks:
-  jobmatch-network:
+  jobmatcher-network:
     driver: bridge

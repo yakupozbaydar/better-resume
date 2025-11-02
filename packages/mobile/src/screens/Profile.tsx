@@ -61,7 +61,7 @@ export function Profile() {
       id: "personal-info",
       title: "Kişisel Bilgiler",
       description: "İsim, e-posta ve telefon",
-      icon: "person",
+      icon: "identification",
       action: () => {
         lightHaptic();
         router.push("/profile/personal-info");
@@ -71,7 +71,7 @@ export function Profile() {
       id: "change-password",
       title: "Şifre Değiştir",
       description: "Hesap güvenliği",
-      icon: "lock",
+      icon: "lock-closed",
       action: () => {
         lightHaptic();
         router.push("/profile/change-password");
@@ -81,7 +81,7 @@ export function Profile() {
       id: "preferences",
       title: "Tercihler",
       description: "Bildirimler ve tema",
-      icon: "cog",
+      icon: "cog-6-tooth",
       action: () => {
         lightHaptic();
         router.push("/profile/preferences");
@@ -91,7 +91,7 @@ export function Profile() {
       id: "help",
       title: "Yardım & Destek",
       description: "SSS ve iletişim",
-      icon: "help-circle",
+      icon: "lifebuoy",
       action: () => {
         lightHaptic();
         router.push("/profile/help");
@@ -101,7 +101,7 @@ export function Profile() {
       id: "about",
       title: "Hakkında",
       description: "Versiyon ve bilgiler",
-      icon: "information",
+      icon: "information-circle",
       action: () => {
         lightHaptic();
         router.push("/profile/about");
@@ -110,7 +110,7 @@ export function Profile() {
     {
       id: "logout",
       title: "Çıkış Yap",
-      icon: "logout",
+      icon: "arrow-left-end-on-rectangle",
       color: colors.error,
       isDangerous: true,
       action: handleLogout,
@@ -128,12 +128,11 @@ export function Profile() {
         style={{
           paddingTop: top + 20,
           paddingHorizontal: 20,
-          paddingBottom: 30,
-          backgroundColor: colors.primary,
+          paddingBottom: 20,
         }}
       >
-        <Text className="text-2xl font-bold text-white mb-2">Profil</Text>
-        <Text className="text-textLight font-medium">
+        <Text className="text-2xl font-bold text-gray-900 mb-2">Profil</Text>
+        <Text className="text-gray-500 font-medium">
           {user?.email || "Yükleniliyor..."}
         </Text>
       </View>

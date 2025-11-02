@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@better-resume/shared": "1.0.0",
+    "@expo/ui": "~0.1.1-alpha.10",
     "@expo/vector-icons": "^14.1.0",
     "@gorhom/bottom-sheet": "^5.2.6",
     "@gorhom/portal": "^1.0.14",

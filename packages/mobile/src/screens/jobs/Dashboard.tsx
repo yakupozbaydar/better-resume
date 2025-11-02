@@ -216,27 +216,20 @@ export function Dashboard() {
   return (
     <View className="flex-1 bg-gray50" style={{ paddingTop: insets.top }}>
       {/* Header */}
-      <View className="px-5 pt-4 pb-4 bg-white border-b border-gray200">
-        <View className="flex-row items-center justify-between">
-          <View>
-            <Text className="text-textSecondary text-sm">Hoş geldiniz,</Text>
-            <Text className="text-textPrimary text-2xl font-bold mt-1">
-              {user?.fullName?.split(" ")[0] || "Kullanıcı"}
-            </Text>
+      <View style={{ paddingHorizontal: 20, paddingVertical: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <Text className="text-2xl font-bold text-gray-900">Ana Sayfa</Text>
+        <TouchableOpacity
+          onPress={() => {
+            lightHaptic();
+            router.push("/notifications");
+          }}
+          className="relative"
+        >
+          <View className="bg-gray100 rounded-full w-10 h-10 items-center justify-center">
+            <Icon icon="bell" size={20} color={colors.gray700} />
           </View>
-          <TouchableOpacity
-            onPress={() => {
-              lightHaptic();
-              router.push("/notifications");
-            }}
-            className="relative"
-          >
-            <View className="bg-gray100 rounded-full w-10 h-10 items-center justify-center">
-              <Icon icon="bell" size={20} color={colors.gray700} />
-            </View>
-            <View className="absolute top-0 right-0 bg-error rounded-full w-2 h-2" />
-          </TouchableOpacity>
-        </View>
+          <View className="absolute top-0 right-0 bg-error rounded-full w-2 h-2" />
+        </TouchableOpacity>
       </View>
 
       <ScrollView

@@ -1,4 +1,4 @@
-FROM node:18-alpine
+FROM node:20-alpine
 
 # Install Chromium for Puppeteer
 RUN apk add --no-cache \
@@ -19,8 +19,8 @@ WORKDIR /usr/src/app
 # Copy package files
 COPY package*.json ./
 
-# Install dependencies
-RUN npm ci --only=production
+# Install dependencies (including dev for nodemon)
+RUN npm install
 
 # Copy application files
 COPY . .

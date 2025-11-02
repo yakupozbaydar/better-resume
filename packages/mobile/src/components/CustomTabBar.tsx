@@ -106,11 +106,11 @@ export const CustomTabBar: React.FC<BottomTabBarProps> = ({
       case "jobs":
         return "briefcase";
       case "cv":
-        return "document";
+        return "document-text";
       case "applications":
-        return "checkbox-marked";
+        return "check-circle";
       case "profile":
-        return "person";
+        return "cog-6-tooth";
       default:
         return "home";
     }

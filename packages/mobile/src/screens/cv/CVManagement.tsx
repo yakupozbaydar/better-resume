@@ -272,8 +272,8 @@ export function CVManagement() {
   return (
     <View className="flex-1 bg-gray50" style={{ paddingTop: insets.top }}>
       {/* Header */}
-      <View className="px-5 pt-4 pb-4 bg-white border-b border-gray200">
-        <Text className="text-textPrimary text-2xl font-bold">CV Yönetimi</Text>
+      <View style={{ paddingHorizontal: 20, paddingVertical: 16 }}>
+        <Text className="text-2xl font-bold text-gray-900">CV Yönetimi</Text>
       </View>
 
       {/* Tabs */}

@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Icon } from "@/components/Icon";
 import { colors } from "@/style/colors";
+import { TABBAR_PADDING } from "@/components/CustomTabBar";
 
 interface FAQItem {
   id: string;
@@ -54,39 +55,62 @@ export const Help = () => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   return (
-    <ScrollView className="flex-1 bg-white">
+    <ScrollView
+      className="flex-1 bg-gray-50"
+      contentContainerStyle={{ paddingBottom: TABBAR_PADDING }}
+      showsVerticalScrollIndicator={false}
+    >
       {/* Header */}
       <View
         style={{
-          paddingTop: top + 20,
+          paddingTop: top + 16,
           paddingHorizontal: 20,
-          paddingBottom: 20,
-          backgroundColor: colors.primary,
+          paddingBottom: 16,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "flex-start",
+          gap: 12,
         }}
       >
-        <View className="flex-row items-center mb-4">
-          <TouchableOpacity onPress={() => router.back()}>
-            <Icon icon="arrow-left" size={24} color="white" />
-          </TouchableOpacity>
-          <Text className="text-white text-2xl font-bold ml-3 flex-1">
-            Yardım & Destek
-          </Text>
-        </View>
+        <TouchableOpacity onPress={() => router.back()} activeOpacity={0.7}>
+          <Icon icon="arrow-left" size={24} color={colors.primary} />
+        </TouchableOpacity>
+        <Text className="text-2xl font-bold text-gray-900 flex-1">
+          Yardım & Destek
+        </Text>
       </View>
 
-      <View className="p-5">
-        {/* Contact Support */}
-        <TouchableOpacity className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-4 mb-6 border border-blue-200">
+      <View style={{ paddingHorizontal: 20, paddingVertical: 24 }}>
+        {/* Contact Support Card */}
+        <TouchableOpacity
+          activeOpacity={0.7}
+          className="bg-white rounded-2xl p-5 mb-8 shadow-sm"
+          style={{
+            borderWidth: 1,
+            borderColor: colors.primary,
+          }}
+        >
           <View className="flex-row items-center">
-            <View className="bg-blue-500 rounded-full p-3 mr-4">
-              <Icon icon="help-circle" size={24} color="white" />
+            <View
+              style={{
+                width: 50,
+                height: 50,
+                borderRadius: 12,
+                backgroundColor: colors.primaryLight,
+                alignItems: "center",
+                justifyContent: "center",
+                marginRight: 14,
+              }}
+            >
+              <Icon icon="chat-bubble-left" size={24} color={colors.primary} />
             </View>
             <View className="flex-1">
-              <Text className="text-blue-900 font-semibold">Destek Ekibine Ulaş</Text>
-              <Text className="text-blue-700 text-sm mt-1">
+              <Text className="font-bold text-gray-900">Destek Ekibine Ulaş</Text>
+              <Text className="text-gray-600 text-sm mt-2">
                 support@betterresume.com
               </Text>
             </View>
+            <Icon icon="chevron-right" size={20} color={colors.primary} />
           </View>
         </TouchableOpacity>
 
@@ -95,12 +119,16 @@ export const Help = () => {
           <Text className="text-lg font-bold text-gray-900 mb-4">
             Sık Sorulan Sorular
           </Text>
-          {FAQ_ITEMS.map((item) => {
+          {FAQ_ITEMS.map((item, index) => {
             const isExpanded = expandedId === item.id;
             return (
               <View
                 key={item.id}
-                className="mb-3 border border-gray-200 rounded-xl overflow-hidden bg-white"
+                className="mb-3 bg-white rounded-2xl overflow-hidden shadow-sm"
+                style={{
+                  borderWidth: 1,
+                  borderColor: isExpanded ? colors.primary : "#F0F0F0",
+                }}
               >
                 {/* Trigger */}
                 <TouchableOpacity
@@ -108,31 +136,57 @@ export const Help = () => {
                     setExpandedId(isExpanded ? null : item.id)
                   }
                   activeOpacity={0.7}
-                  className={`flex-row items-center justify-between p-4 ${
-                    isExpanded ? "bg-blue-50" : "bg-white"
-                  }`}
+                  className="flex-row items-center justify-between p-4"
+                  style={{
+                    backgroundColor: isExpanded
+                      ? "#F8F9FE"
+                      : "transparent",
+                  }}
                 >
-                  <Text
-                    className={`font-semibold text-base flex-1 ${
-                      isExpanded ? "text-blue-600" : "text-gray-900"
-                    }`}
-                  >
-                    {item.question}
-                  </Text>
-                  <Text
-                    className="text-blue-600 text-xl ml-3"
-                    style={{
-                      transform: [{ rotate: isExpanded ? "180deg" : "0deg" }],
-                    }}
-                  >
-                    ▼
-                  </Text>
+                  <View className="flex-1 flex-row items-center">
+                    <View
+                      style={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: 8,
+                        backgroundColor: isExpanded
+                          ? colors.primaryLight
+                          : "#F3F4F6",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        marginRight: 12,
+                      }}
+                    >
+                      <Text
+                        className="font-bold text-sm"
+                        style={{
+                          color: isExpanded ? colors.primary : "#9CA3AF",
+                        }}
+                      >
+                        {index + 1}
+                      </Text>
+                    </View>
+                    <Text
+                      className="font-semibold flex-1"
+                      style={{
+                        color: isExpanded ? colors.primary : "#1F2937",
+                        fontSize: 15,
+                      }}
+                    >
+                      {item.question}
+                    </Text>
+                  </View>
+                  <Icon
+                    icon={isExpanded ? "chevron-up" : "chevron-down"}
+                    size={20}
+                    color={colors.primary}
+                  />
                 </TouchableOpacity>
 
                 {/* Content */}
                 {isExpanded && (
-                  <View className="px-4 py-4 bg-gray-50 border-t border-gray-200">
-                    <Text className="text-gray-700 leading-6">
+                  <View className="px-4 py-4 border-t" style={{ borderColor: colors.primaryLight }}>
+                    <Text className="text-gray-700 leading-6 text-sm">
                       {item.answer}
                     </Text>
                   </View>
@@ -142,23 +196,60 @@ export const Help = () => {
           })}
         </View>
 
-        {/* Resources */}
-        <View className="bg-gray-50 rounded-xl p-4 mb-6">
-          <Text className="text-gray-900 font-semibold mb-3">Kaynaklar</Text>
-          <TouchableOpacity className="flex-row items-center py-3 border-b border-gray-200">
-            <Icon icon="book" size={20} color={colors.primary} />
-            <Text className="text-gray-700 ml-3 flex-1">
-              Kullanım Kılavuzu
-            </Text>
-            <Icon icon="chevron-right" size={20} color={colors.textLight} />
-          </TouchableOpacity>
-          <TouchableOpacity className="flex-row items-center py-3">
-            <Icon icon="gavel" size={20} color={colors.primary} />
-            <Text className="text-gray-700 ml-3 flex-1">
-              Gizlilik Politikası
-            </Text>
-            <Icon icon="chevron-right" size={20} color={colors.textLight} />
-          </TouchableOpacity>
+        {/* Resources Section */}
+        <View className="mb-6">
+          <Text className="text-lg font-bold text-gray-900 mb-4">Kaynaklar</Text>
+          <View className="bg-white rounded-2xl overflow-hidden shadow-sm" style={{ borderWidth: 1, borderColor: "#F0F0F0" }}>
+            <TouchableOpacity
+              activeOpacity={0.7}
+              className="flex-row items-center justify-between p-4 border-b"
+              style={{ borderColor: "#F3F4F6" }}
+            >
+              <View className="flex-row items-center flex-1">
+                <View
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 10,
+                    backgroundColor: colors.primaryLight,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginRight: 12,
+                  }}
+                >
+                  <Icon icon="book-open" size={20} color={colors.primary} />
+                </View>
+                <Text className="text-gray-900 font-semibold">
+                  Kullanım Kılavuzu
+                </Text>
+              </View>
+              <Icon icon="chevron-right" size={20} color={colors.textLight} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              activeOpacity={0.7}
+              className="flex-row items-center justify-between p-4"
+            >
+              <View className="flex-row items-center flex-1">
+                <View
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 10,
+                    backgroundColor: colors.primaryLight,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginRight: 12,
+                  }}
+                >
+                  <Icon icon="lock-closed" size={20} color={colors.primary} />
+                </View>
+                <Text className="text-gray-900 font-semibold">
+                  Gizlilik Politikası
+                </Text>
+              </View>
+              <Icon icon="chevron-right" size={20} color={colors.textLight} />
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
     </ScrollView>

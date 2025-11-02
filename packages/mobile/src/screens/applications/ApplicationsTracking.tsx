@@ -107,7 +107,9 @@ function StatCard({
         <Icon icon={icon} size={24} color={color} />
       </View>
       <Text className="font-bold text-lg text-textPrimary">{count}</Text>
-      <Text className="text-textSecondary text-xs text-center mt-1">{label}</Text>
+      <Text className="text-textSecondary text-xs text-center mt-1">
+        {label}
+      </Text>
     </View>
   );
 }
@@ -120,16 +122,33 @@ function ApplicationCard({
   onPress: (id: string) => void;
 }) {
   const statusConfig = {
-    pending: { label: "Bekleniyor", bg: colors.yellow + "15", text: colors.yellow },
+    pending: {
+      label: "Bekleniyor",
+      bg: colors.primaryLight + "15",
+      text: colors.primaryLight,
+    },
     reviewed: { label: "İncelendi", bg: colors.blue + "15", text: colors.blue },
-    interviewed: { label: "Görüşüldü", bg: colors.primary + "15", text: colors.primary },
-    offered: { label: "Teklif", bg: colors.success + "15", text: colors.success },
-    rejected: { label: "Reddedildi", bg: colors.error + "15", text: colors.error },
+    interviewed: {
+      label: "Görüşüldü",
+      bg: colors.primary + "15",
+      text: colors.primary,
+    },
+    offered: {
+      label: "Teklif",
+      bg: colors.success + "15",
+      text: colors.success,
+    },
+    rejected: {
+      label: "Reddedildi",
+      bg: colors.error + "15",
+      text: colors.error,
+    },
   };
 
   const config = statusConfig[app.status];
   const daysAgo = Math.floor(
-    (new Date().getTime() - new Date(app.appliedDate).getTime()) / (1000 * 60 * 60 * 24)
+    (new Date().getTime() - new Date(app.appliedDate).getTime()) /
+      (1000 * 60 * 60 * 24)
   );
 
   return (
@@ -140,14 +159,19 @@ function ApplicationCard({
     >
       <View className="flex-row justify-between items-start mb-3">
         <View className="flex-1">
-          <Text className="text-textPrimary font-bold text-base">{app.jobTitle}</Text>
+          <Text className="text-textPrimary font-bold text-base">
+            {app.jobTitle}
+          </Text>
           <Text className="text-textSecondary text-sm mt-1">{app.company}</Text>
         </View>
         <View
           style={{ backgroundColor: config.bg }}
           className="px-3 py-1 rounded-full"
         >
-          <Text style={{ color: config.text }} className="text-xs font-semibold">
+          <Text
+            style={{ color: config.text }}
+            className="text-xs font-semibold"
+          >
             {config.label}
           </Text>
         </View>
@@ -163,7 +187,9 @@ function ApplicationCard({
         {app.matchScore && (
           <View className="flex-row items-center gap-1">
             <Icon icon="star" size={14} color={colors.primary} />
-            <Text className="text-primary font-semibold text-sm">{app.matchScore}%</Text>
+            <Text className="text-primary font-semibold text-sm">
+              {app.matchScore}%
+            </Text>
           </View>
         )}
       </View>
@@ -178,7 +204,13 @@ function ApplicationCard({
   );
 }
 
-type FilterType = "all" | "pending" | "reviewed" | "interviewed" | "offered" | "rejected";
+type FilterType =
+  | "all"
+  | "pending"
+  | "reviewed"
+  | "interviewed"
+  | "offered"
+  | "rejected";
 
 export function ApplicationsTracking() {
   const insets = useSafeAreaInsets();
@@ -206,7 +238,9 @@ export function ApplicationsTracking() {
       <View className="px-5 pt-4 pb-3 bg-gray50">
         <View className="flex-row items-center justify-between">
           <View>
-            <Text className="text-textPrimary text-2xl font-bold">Başvurular</Text>
+            <Text className="text-textPrimary text-2xl font-bold">
+              Başvurular
+            </Text>
             <Text className="text-textSecondary text-sm mt-1">
               {STATS.total} toplam başvuru
             </Text>
@@ -242,7 +276,7 @@ export function ApplicationsTracking() {
                 label="Bekleniyor"
                 count={STATS.pending}
                 icon="clock"
-                color={colors.yellow}
+                color={colors.primaryLight}
               />
               <StatCard
                 label="İncelendi"
@@ -273,43 +307,47 @@ export function ApplicationsTracking() {
             </View>
           </View>
 
-          {/* Filters */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            className="px-5 py-3"
-            contentContainerStyle={{ gap: 8 }}
-          >
-            {[
-              { id: "all", label: "Tümü" },
-              { id: "pending", label: "Bekleniyor" },
-              { id: "reviewed", label: "İncelendi" },
-              { id: "interviewed", label: "Görüşüldü" },
-              { id: "offered", label: "Teklif" },
-              { id: "rejected", label: "Reddedildi" },
-            ].map((filter) => (
-              <TouchableOpacity
-                key={filter.id}
-                onPress={() => {
-                  setSelectedFilter(filter.id as FilterType);
-                  lightHaptic();
-                }}
-                className={`px-4 py-2 rounded-full border ${
-                  selectedFilter === filter.id
-                    ? "bg-primary border-primary"
-                    : "bg-white border-gray200"
-                }`}
-              >
-                <Text
-                  className={`text-sm font-medium ${
-                    selectedFilter === filter.id ? "text-white" : "text-textPrimary"
+          <View className="px-5 py-4 gap-3">
+            {/* Filters */}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              className="px-5 py-3"
+              contentContainerStyle={{ gap: 8 }}
+            >
+              {[
+                { id: "all", label: "Tümü" },
+                { id: "pending", label: "Bekleniyor" },
+                { id: "reviewed", label: "İncelendi" },
+                { id: "interviewed", label: "Görüşüldü" },
+                { id: "offered", label: "Teklif" },
+                { id: "rejected", label: "Reddedildi" },
+              ].map((filter) => (
+                <TouchableOpacity
+                  key={filter.id}
+                  onPress={() => {
+                    setSelectedFilter(filter.id as FilterType);
+                    lightHaptic();
+                  }}
+                  className={`px-4 py-2 rounded-full border ${
+                    selectedFilter === filter.id
+                      ? "bg-primary border-primary"
+                      : "bg-white border-gray200"
                   }`}
                 >
-                  {filter.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
+                  <Text
+                    className={`text-sm font-medium ${
+                      selectedFilter === filter.id
+                        ? "text-white"
+                        : "text-textPrimary"
+                    }`}
+                  >
+                    {filter.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
 
           {/* Applications List */}
           <View className="px-5 pb-20">
