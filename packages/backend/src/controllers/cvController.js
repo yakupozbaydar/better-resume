@@ -321,6 +321,54 @@ class CVController {
       throw error;
     }
   }
+
+  async uploadAndParsePDF(req, res) {
+    const userId = req.user.id;
+
+    try {
+      if (!req.file) {
+        throw new AppError('No file uploaded', 400);
+      }
+
+      // Dynamically import pdfParserService
+      const pdfParserService = require('../services/pdfParserService');
+
+      // Parse the PDF
+      const parsedCV = await pdfParserService.parseCV(req.file.buffer);
+
+      // Get a summary of the CV
+      const summary = await pdfParserService.summarizeCV(req.file.buffer);
+
+      // Store the parsed CV data in the database
+      const dbHelpers = new DbHelpers(db, schema);
+      const updates = {
+        personalInfo: parsedCV.personalInfo || {},
+        experience: parsedCV.experience || [],
+        education: parsedCV.education || [],
+        skills: parsedCV.skills || [],
+        languages: parsedCV.languages || [],
+        certifications: parsedCV.certifications || [],
+        projects: parsedCV.projects || [],
+        summary: summary,
+      };
+
+      const updatedCV = await dbHelpers.upsertUserCv(userId, updates);
+
+      logger.info('CV uploaded and parsed from PDF', { userId, fileName: req.file.originalname });
+
+      res.json({
+        success: true,
+        message: 'CV uploaded and parsed successfully',
+        data: {
+          parsedCV: updatedCV,
+          summary: summary,
+        },
+      });
+    } catch (error) {
+      logger.error('Upload and parse PDF error:', error);
+      throw error;
+    }
+  }
 }
 
 module.exports = new CVController();

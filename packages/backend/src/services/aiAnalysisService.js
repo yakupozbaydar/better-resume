@@ -1,17 +1,24 @@
-const OpenAI = require('openai');
+const { GoogleGenerativeAI } = require('@google/generative-ai');
 const logger = require('../config/logger');
 
 class AIAnalysisService {
   constructor() {
-    this.openai = new OpenAI({
-      apiKey: process.env.OPENAI_API_KEY,
-    });
-    this.model = process.env.OPENAI_MODEL || 'gpt-4-turbo-preview';
+    const apiKey = process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY;
+
+    if (!apiKey) {
+      throw new Error('Either GEMINI_API_KEY or OPENAI_API_KEY must be set');
+    }
+
+    // Initialize Gemini
+    this.genAI = new GoogleGenerativeAI(apiKey);
+    this.model = 'gemini-pro';
   }
 
   async analyzeJobListing(jobData) {
     try {
-      const prompt = `Analyze the following job listing and extract structured information:
+      const prompt = `You are an expert HR analyst specializing in job listing analysis.
+
+Analyze the following job listing and extract structured information:
 
 Title: ${jobData.title}
 Company: ${jobData.company}
@@ -33,29 +40,40 @@ Please extract and return a JSON object with the following structure:
   "company_culture_indicators": ["culture/value indicators"]
 }
 
-Return ONLY valid JSON, no additional text.`;
+Return ONLY valid JSON, no additional text or explanation.`;
 
-      const completion = await this.openai.chat.completions.create({
-        model: this.model,
-        messages: [
-          {
-            role: 'system',
-            content: 'You are an expert HR analyst specializing in job listing analysis. Always respond with valid JSON only.',
-          },
-          {
-            role: 'user',
-            content: prompt,
-          },
-        ],
-        temperature: 0.3,
-        max_tokens: 2000,
+      const model = this.genAI.getGenerativeModel({ model: this.model });
+      const result = await model.generateContent({
+        contents: [{
+          role: 'user',
+          parts: [{ text: prompt }]
+        }],
+        generationConfig: {
+          temperature: 0.3,
+          maxOutputTokens: 2000,
+        }
       });
 
-      const analysis = JSON.parse(completion.choices[0].message.content);
-      
-      logger.info('Job listing analyzed successfully', { 
+      const response = result.response;
+      const text = response.text();
+
+      // Clean up the response - extract JSON if wrapped in markdown
+      let jsonText = text.trim();
+      if (jsonText.startsWith('```json')) {
+        jsonText = jsonText.slice(7);
+      }
+      if (jsonText.startsWith('```')) {
+        jsonText = jsonText.slice(3);
+      }
+      if (jsonText.endsWith('```')) {
+        jsonText = jsonText.slice(0, -3);
+      }
+
+      const analysis = JSON.parse(jsonText.trim());
+
+      logger.info('Job listing analyzed successfully with Gemini', {
         title: jobData.title,
-        skillsCount: analysis.skills_required?.length 
+        skillsCount: analysis.skills_required?.length
       });
 
       return analysis;
@@ -102,28 +120,39 @@ Provide optimization suggestions in the following JSON format:
   ]
 }
 
-Return ONLY valid JSON.`;
+Return ONLY valid JSON, no additional text or explanation.`;
 
-      const completion = await this.openai.chat.completions.create({
-        model: this.model,
-        messages: [
-          {
-            role: 'system',
-            content: 'You are an expert CV optimizer. Provide specific, actionable suggestions. Always respond with valid JSON only.',
-          },
-          {
-            role: 'user',
-            content: prompt,
-          },
-        ],
-        temperature: 0.4,
-        max_tokens: 2500,
+      const model = this.genAI.getGenerativeModel({ model: this.model });
+      const result = await model.generateContent({
+        contents: [{
+          role: 'user',
+          parts: [{ text: prompt }]
+        }],
+        generationConfig: {
+          temperature: 0.4,
+          maxOutputTokens: 2500,
+        }
       });
 
-      const suggestions = JSON.parse(completion.choices[0].message.content);
-      
-      logger.info('CV suggestions generated', { 
-        matchScore: suggestions.match_score 
+      const response = result.response;
+      const text = response.text();
+
+      // Clean up the response - extract JSON if wrapped in markdown
+      let jsonText = text.trim();
+      if (jsonText.startsWith('```json')) {
+        jsonText = jsonText.slice(7);
+      }
+      if (jsonText.startsWith('```')) {
+        jsonText = jsonText.slice(3);
+      }
+      if (jsonText.endsWith('```')) {
+        jsonText = jsonText.slice(0, -3);
+      }
+
+      const suggestions = JSON.parse(jsonText.trim());
+
+      logger.info('CV suggestions generated with Gemini', {
+        matchScore: suggestions.match_score
       });
 
       return suggestions;
@@ -158,27 +187,38 @@ Create an optimized CV that:
 Return the optimized CV in the same JSON structure as the input CV, but with optimized content.
 Include a new field "optimization_notes" explaining what was changed.
 
-Return ONLY valid JSON.`;
+Return ONLY valid JSON, no additional text or explanation.`;
 
-      const completion = await this.openai.chat.completions.create({
-        model: this.model,
-        messages: [
-          {
-            role: 'system',
-            content: 'You are an expert CV optimizer. Maintain factual accuracy while optimizing presentation. Always respond with valid JSON only.',
-          },
-          {
-            role: 'user',
-            content: prompt,
-          },
-        ],
-        temperature: 0.5,
-        max_tokens: 3000,
+      const model = this.genAI.getGenerativeModel({ model: this.model });
+      const result = await model.generateContent({
+        contents: [{
+          role: 'user',
+          parts: [{ text: prompt }]
+        }],
+        generationConfig: {
+          temperature: 0.5,
+          maxOutputTokens: 3000,
+        }
       });
 
-      const optimizedCV = JSON.parse(completion.choices[0].message.content);
-      
-      logger.info('CV optimized successfully');
+      const response = result.response;
+      const text = response.text();
+
+      // Clean up the response - extract JSON if wrapped in markdown
+      let jsonText = text.trim();
+      if (jsonText.startsWith('```json')) {
+        jsonText = jsonText.slice(7);
+      }
+      if (jsonText.startsWith('```')) {
+        jsonText = jsonText.slice(3);
+      }
+      if (jsonText.endsWith('```')) {
+        jsonText = jsonText.slice(0, -3);
+      }
+
+      const optimizedCV = JSON.parse(jsonText.trim());
+
+      logger.info('CV optimized successfully with Gemini');
 
       return optimizedCV;
     } catch (error) {

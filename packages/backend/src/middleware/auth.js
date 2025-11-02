@@ -68,11 +68,23 @@ const optionalAuth = async (req, res, next) => {
     const token = authHeader && authHeader.split(' ')[1];
 
     if (!token) {
+      // Set a default user ID for unauthenticated requests
+      req.user = {
+        id: 'default-user',
+        email: 'unauthenticated@betterresume.local',
+        fullName: 'Anonymous User',
+      };
       return next();
     }
 
     jwt.verify(token, process.env.JWT_SECRET, async (err, decoded) => {
       if (err) {
+        // Set a default user ID if token is invalid
+        req.user = {
+          id: 'default-user',
+          email: 'unauthenticated@betterresume.local',
+          fullName: 'Anonymous User',
+        };
         return next();
       }
 
@@ -88,11 +100,24 @@ const optionalAuth = async (req, res, next) => {
           email: user.email,
           fullName: user.full_name,
         };
+      } else {
+        // Set a default user ID if user not found
+        req.user = {
+          id: 'default-user',
+          email: 'unauthenticated@betterresume.local',
+          fullName: 'Anonymous User',
+        };
       }
 
       next();
     });
   } catch (error) {
+    // Set a default user ID on error
+    req.user = {
+      id: 'default-user',
+      email: 'unauthenticated@betterresume.local',
+      fullName: 'Anonymous User',
+    };
     next();
   }
 };

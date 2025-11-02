@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const Joi = require('joi');
 const authController = require('../controllers/authController');
-const { authenticateToken } = require('../middleware/auth');
 const { validate } = require('../middleware/validation');
 const { authLimiter } = require('../middleware/rateLimiter');
 const { asyncHandler } = require('../middleware/errorHandler');
@@ -57,19 +56,16 @@ router.post(
 
 router.post(
   '/logout',
-  authenticateToken,
   asyncHandler(authController.logout.bind(authController))
 );
 
 router.get(
   '/profile',
-  authenticateToken,
   asyncHandler(authController.getProfile.bind(authController))
 );
 
 router.put(
   '/profile',
-  authenticateToken,
   validate(updateProfileSchema),
   asyncHandler(authController.updateProfile.bind(authController))
 );

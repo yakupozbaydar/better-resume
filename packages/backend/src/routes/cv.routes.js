@@ -1,11 +1,24 @@
 const express = require('express');
 const router = express.Router();
 const Joi = require('joi');
+const multer = require('multer');
 const cvController = require('../controllers/cvController');
-const { authenticateToken } = require('../middleware/auth');
 const { validate, validateParams, validateQuery, schemas } = require('../middleware/validation');
 const { aiLimiter } = require('../middleware/rateLimiter');
 const { asyncHandler } = require('../middleware/errorHandler');
+
+// Configure multer for file uploads
+const upload = multer({
+  storage: multer.memoryStorage(),
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype === 'application/pdf') {
+      cb(null, true);
+    } else {
+      cb(new Error('Only PDF files are allowed'), false);
+    }
+  },
+  limits: { fileSize: 10 * 1024 * 1024 } // 10MB limit
+});
 
 // Validation schemas
 const updateCVSchema = Joi.object({
@@ -41,20 +54,17 @@ const getVersionsQuerySchema = Joi.object({
 // Routes
 router.get(
   '/my-cv',
-  authenticateToken,
   asyncHandler(cvController.getMyCV.bind(cvController))
 );
 
 router.put(
   '/my-cv',
-  authenticateToken,
   validate(updateCVSchema),
   asyncHandler(cvController.updateMyCV.bind(cvController))
 );
 
 router.post(
   '/generate',
-  authenticateToken,
   aiLimiter,
   validate(generateCVSchema),
   asyncHandler(cvController.generateCV.bind(cvController))
@@ -62,21 +72,18 @@ router.post(
 
 router.get(
   '/versions',
-  authenticateToken,
   validateQuery(getVersionsQuerySchema),
   asyncHandler(cvController.getCVVersions.bind(cvController))
 );
 
 router.get(
   '/versions/:id',
-  authenticateToken,
   validateParams(schemas.id),
   asyncHandler(cvController.getCVVersionById.bind(cvController))
 );
 
 router.get(
   '/export/:id',
-  authenticateToken,
   validateParams(schemas.id),
   validateQuery(exportQuerySchema),
   asyncHandler(cvController.exportCV.bind(cvController))
@@ -84,8 +91,14 @@ router.get(
 
 router.get(
   '/templates',
-  authenticateToken,
   asyncHandler(cvController.getTemplates.bind(cvController))
+);
+
+router.post(
+  '/upload-pdf',
+  aiLimiter,
+  upload.single('file'),
+  asyncHandler(cvController.uploadAndParsePDF.bind(cvController))
 );
 
 module.exports = router;

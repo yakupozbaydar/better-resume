@@ -9,6 +9,7 @@ const { connectRedis } = require('./config/redis');
 const logger = require('./config/logger');
 const { errorHandler, notFound } = require('./middleware/errorHandler');
 const { apiLimiter } = require('./middleware/rateLimiter');
+const { optionalAuth } = require('./middleware/auth');
 
 // Import routes
 const authRoutes = require('./routes/auth.routes');
@@ -45,6 +46,9 @@ if (process.env.NODE_ENV === 'development') {
 
 // Rate limiting
 app.use('/api', apiLimiter);
+
+// Optional authentication for all API requests
+app.use('/api', optionalAuth);
 
 // Static files
 app.use('/uploads', express.static('uploads'));
