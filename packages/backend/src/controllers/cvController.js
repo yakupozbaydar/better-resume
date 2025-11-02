@@ -1,4 +1,4 @@
-const { eq } = require('drizzle-orm');
+const { eq, and, desc } = require('drizzle-orm');
 const { db, schema } = require('../db/client');
 const DbHelpers = require('../db/helpers');
 const { cacheHelper } = require('../config/redis');
@@ -79,33 +79,28 @@ class CVController {
   async generateCV(req, res) {
     const userId = req.user.id;
     const { jobListingId, templateId } = req.body;
+    const dbHelpers = new DbHelpers(db, schema);
 
     try {
       // Get user's base CV
-      const cvResult = await query(
-        'SELECT * FROM user_cv WHERE user_id = $1',
-        [userId]
-      );
+      const userCV = await dbHelpers.getUserCv(userId);
 
-      if (cvResult.rows.length === 0) {
+      if (!userCV) {
         throw new AppError('Please create your base CV first', 400);
       }
 
-      const userCV = cvResult.rows[0];
-
       // Get job listing and analysis
-      const jobResult = await query(
-        `SELECT * FROM job_listings 
-         WHERE id = $1 AND user_id = $2 AND is_analyzed = true`,
-        [jobListingId, userId]
-      );
+      const jobListing = await dbHelpers.getJobListing(jobListingId);
 
-      if (jobResult.rows.length === 0) {
+      if (!jobListing || !jobListing.isAnalyzed) {
         throw new AppError('Job listing not found or not analyzed yet', 404);
       }
 
-      const jobListing = jobResult.rows[0];
-      const jobAnalysis = jobListing.analysis_result;
+      if (jobListing.userId !== userId) {
+        throw new AppError('Unauthorized: Job listing does not belong to you', 403);
+      }
+
+      const jobAnalysis = jobListing.analysisResult;
 
       // Generate suggestions
       const suggestions = await aiAnalysisService.generateCVSuggestions(
@@ -126,49 +121,49 @@ class CVController {
         jobAnalysis
       );
 
-      // Get template
+      // Get template if provided
       let template = null;
       if (templateId) {
-        const templateResult = await query(
-          'SELECT * FROM cv_templates WHERE id = $1 AND is_active = true',
-          [templateId]
-        );
-        template = templateResult.rows[0];
+        const templates = await db
+          .select()
+          .from(schema.cvTemplates)
+          .where(
+            and(
+              eq(schema.cvTemplates.id, templateId),
+              eq(schema.cvTemplates.isActive, true)
+            )
+          )
+          .limit(1);
+        template = templates[0] || null;
       }
 
       // Save CV version
-      const cvVersionResult = await query(
-        `INSERT INTO cv_versions (
-          user_id, job_listing_id, template_id, title,
-          cv_data, match_score, modifications, 
-          missing_skills, matching_skills, suggestions
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-        RETURNING *`,
-        [
-          userId,
-          jobListingId,
-          templateId,
-          `CV for ${jobListing.title} at ${jobListing.company}`,
-          JSON.stringify(optimizedCV),
-          matchScore.overall,
-          JSON.stringify(suggestions.recommended_changes || []),
-          JSON.stringify(matchScore.missing_skills || []),
-          JSON.stringify(matchScore.matched_skills || []),
-          JSON.stringify(suggestions),
-        ]
-      );
-
-      logger.info('CV generated', { 
-        cvVersionId: cvVersionResult.rows[0].id, 
+      const cvVersionData = {
         userId,
-        matchScore: matchScore.overall 
+        jobListingId,
+        templateId: templateId || null,
+        title: `CV for ${jobListing.title} at ${jobListing.company}`,
+        cvData: optimizedCV,
+        matchScore: matchScore.overall || 0,
+        modifications: suggestions.recommended_changes || [],
+        missingSkills: matchScore.missing_skills || [],
+        matchingSkills: matchScore.matched_skills || [],
+        suggestions: suggestions,
+      };
+
+      const cvVersion = await dbHelpers.createCvVersion(cvVersionData);
+
+      logger.info('CV generated', {
+        cvVersionId: cvVersion.id,
+        userId,
+        matchScore: matchScore.overall
       });
 
       res.status(201).json({
         success: true,
         message: 'CV generated successfully',
         data: {
-          cvVersion: cvVersionResult.rows[0],
+          cvVersion,
           matchScore,
           suggestions: suggestions.recommended_changes,
         },
@@ -184,35 +179,35 @@ class CVController {
     const { page = 1, limit = 20 } = req.query;
 
     try {
-      const offset = (page - 1) * limit;
+      const pageNum = parseInt(page) || 1;
+      const limitNum = Math.min(parseInt(limit) || 20, 100);
+      const offset = (pageNum - 1) * limitNum;
 
-      const countResult = await query(
-        'SELECT COUNT(*) FROM cv_versions WHERE user_id = $1',
-        [userId]
-      );
-      const totalCount = parseInt(countResult.rows[0].count);
+      // Get total count
+      const countResults = await db
+        .select()
+        .from(schema.cvVersions)
+        .where(eq(schema.cvVersions.userId, userId));
+      const totalCount = countResults.length;
 
-      const result = await query(
-        `SELECT 
-          cv.id, cv.title, cv.match_score, cv.is_finalized, cv.created_at,
-          jl.title as job_title, jl.company
-         FROM cv_versions cv
-         LEFT JOIN job_listings jl ON cv.job_listing_id = jl.id
-         WHERE cv.user_id = $1
-         ORDER BY cv.created_at DESC
-         LIMIT $2 OFFSET $3`,
-        [userId, limit, offset]
-      );
+      // Get paginated CV versions with job listing info
+      const cvVersions = await db
+        .select()
+        .from(schema.cvVersions)
+        .where(eq(schema.cvVersions.userId, userId))
+        .orderBy(desc(schema.cvVersions.createdAt))
+        .limit(limitNum)
+        .offset(offset);
 
       res.json({
         success: true,
         data: {
-          cvVersions: result.rows,
+          cvVersions,
           pagination: {
-            page: parseInt(page),
-            limit: parseInt(limit),
+            page: pageNum,
+            limit: limitNum,
             total: totalCount,
-            totalPages: Math.ceil(totalCount / limit),
+            totalPages: Math.ceil(totalCount / limitNum),
           },
         },
       });
@@ -227,21 +222,24 @@ class CVController {
     const userId = req.user.id;
 
     try {
-      const result = await query(
-        `SELECT cv.*, jl.title as job_title, jl.company
-         FROM cv_versions cv
-         LEFT JOIN job_listings jl ON cv.job_listing_id = jl.id
-         WHERE cv.id = $1 AND cv.user_id = $2`,
-        [id, userId]
-      );
+      const cvVersions = await db
+        .select()
+        .from(schema.cvVersions)
+        .where(
+          and(
+            eq(schema.cvVersions.id, id),
+            eq(schema.cvVersions.userId, userId)
+          )
+        )
+        .limit(1);
 
-      if (result.rows.length === 0) {
+      if (cvVersions.length === 0) {
         throw new AppError('CV version not found', 404);
       }
 
       res.json({
         success: true,
-        data: result.rows[0],
+        data: cvVersions[0],
       });
     } catch (error) {
       logger.error('Get CV version error:', error);
@@ -253,50 +251,60 @@ class CVController {
     const { id } = req.params;
     const userId = req.user.id;
     const { format = 'pdf' } = req.query;
+    const dbHelpers = new DbHelpers(db, schema);
 
     try {
       // Get CV version
-      const cvResult = await query(
-        `SELECT cv.*, t.template_structure, t.styling
-         FROM cv_versions cv
-         LEFT JOIN cv_templates t ON cv.template_id = t.id
-         WHERE cv.id = $1 AND cv.user_id = $2`,
-        [id, userId]
-      );
+      const cvVersions = await db
+        .select()
+        .from(schema.cvVersions)
+        .where(
+          and(
+            eq(schema.cvVersions.id, id),
+            eq(schema.cvVersions.userId, userId)
+          )
+        )
+        .limit(1);
 
-      if (cvResult.rows.length === 0) {
+      if (cvVersions.length === 0) {
         throw new AppError('CV version not found', 404);
       }
 
-      const cvVersion = cvResult.rows[0];
-      const cvData = cvVersion.cv_data;
-      const template = {
-        template_structure: cvVersion.template_structure,
-        styling: cvVersion.styling,
-      };
+      const cvVersion = cvVersions[0];
+      const cvData = cvVersion.cvData;
 
       if (format === 'pdf') {
         // Generate PDF
-        const pdfBuffer = await pdfGeneratorService.generateCV(cvData, template);
+        const pdfBuffer = await pdfGeneratorService.generateCV(cvData, {});
 
         // Save file
         const filename = `cv_${id}_${Date.now()}.pdf`;
         const filepath = path.join(__dirname, '../../uploads', filename);
-        
+
         await fs.mkdir(path.dirname(filepath), { recursive: true });
         await fs.writeFile(filepath, pdfBuffer);
 
         // Update CV version with file URL
-        await query(
-          `UPDATE cv_versions 
-           SET file_url = $1, file_type = 'pdf', file_size = $2
-           WHERE id = $3`,
-          [`/uploads/${filename}`, pdfBuffer.length, id]
-        );
+        await db
+          .update(schema.cvVersions)
+          .set({
+            fileUrl: `/uploads/${filename}`,
+            fileType: 'pdf',
+            fileSize: pdfBuffer.length,
+          })
+          .where(eq(schema.cvVersions.id, id));
+
+        logger.info('CV exported as PDF', {
+          cvVersionId: id,
+          userId,
+          filename,
+        });
 
         res.setHeader('Content-Type', 'application/pdf');
         res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
         res.send(pdfBuffer);
+      } else if (format === 'docx') {
+        throw new AppError('DOCX format not yet implemented', 400);
       } else {
         throw new AppError('Unsupported format', 400);
       }
@@ -366,6 +374,71 @@ class CVController {
       });
     } catch (error) {
       logger.error('Upload and parse PDF error:', error);
+      throw error;
+    }
+  }
+
+  async generatePDFFromData(req, res) {
+    const userId = req.user.id;
+    const dbHelpers = new DbHelpers(db, schema);
+
+    try {
+      // Get user's current CV data
+      let userCV = await dbHelpers.getUserCv(userId);
+
+      if (!userCV) {
+        throw new AppError('No CV data found. Please create your CV first', 400);
+      }
+
+      // If body contains CV data, use it (for custom/one-time generation)
+      if (req.body.cvData) {
+        userCV = {
+          ...userCV,
+          ...req.body.cvData,
+        };
+      }
+
+      // Get template if specified
+      let template = {};
+      if (req.body.templateId) {
+        const templates = await db
+          .select()
+          .from(schema.cvTemplates)
+          .where(
+            and(
+              eq(schema.cvTemplates.id, req.body.templateId),
+              eq(schema.cvTemplates.isActive, true)
+            )
+          )
+          .limit(1);
+
+        if (templates.length > 0) {
+          template = templates[0];
+        }
+      }
+
+      // Generate PDF
+      const pdfBuffer = await pdfGeneratorService.generateCV(userCV, template);
+
+      // Save file to uploads directory
+      const filename = `cv_${userId}_${Date.now()}.pdf`;
+      const filepath = path.join(__dirname, '../../uploads', filename);
+
+      await fs.mkdir(path.dirname(filepath), { recursive: true });
+      await fs.writeFile(filepath, pdfBuffer);
+
+      logger.info('PDF generated from CV data', {
+        userId,
+        filename,
+        fileSize: pdfBuffer.length,
+      });
+
+      // Send PDF as response
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      res.send(pdfBuffer);
+    } catch (error) {
+      logger.error('Generate PDF from data error:', error);
       throw error;
     }
   }

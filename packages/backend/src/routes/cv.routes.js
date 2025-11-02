@@ -101,4 +101,13 @@ router.post(
   asyncHandler(cvController.uploadAndParsePDF.bind(cvController))
 );
 
+router.post(
+  '/generate-pdf',
+  validate(Joi.object({
+    cvData: Joi.object().optional(),
+    templateId: Joi.string().uuid().optional(),
+  })),
+  asyncHandler(cvController.generatePDFFromData.bind(cvController))
+);
+
 module.exports = router;
