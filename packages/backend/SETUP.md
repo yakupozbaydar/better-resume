@@ -1,5 +1,45 @@
 # Backend Setup Guide (Turkish / English)
 
+## ✨ Yeni Özellikler / New Features
+
+Bu sürümle aşağıdaki yeni özellikler eklenmiştir:
+
+### 1. **Gemini AI Entegrasyonu** 🤖
+- Google Generative AI (Gemini) ile iş analizi ve CV optimizasyonu
+- OpenAI yerine Gemini kullanan akıllı CV önerileri
+- Yapılandırılmış JSON yanıtları ile güvenilir sonuçlar
+
+### 2. **CV PDF Parsing** 📄
+- PDF formatındaki CV'leri otomatik olarak parse etme
+- Gemini ile yapılandırılmış CV verisi çıkarma
+- `POST /api/v1/cv/upload-pdf` endpoint'i ile PDF yükleme ve analiz
+
+### 3. **Kimlik Doğrulama Olmadan İşlem** 🔓
+- Tüm API endpoint'ları kimlik doğrulama olmadan erişilebilir
+- Varsayılan "anonymous" kullanıcı ile otomatik işlem
+- Opsiyonel JWT token desteği (geleceğe dönük)
+
+### 4. **Geliştirilmiş İş Scraping** 🕷️
+- LinkedIn, Kariyer.net, Indeed ve genel web sitelerinden veri çekme
+- Web scraping sonrasında otomatik Gemini analizi
+- Maaş aralığı ve iş türü otomatik algılaması
+
+## ⚠️ Ön Koşullar / Prerequisites
+
+Bu proje aşağıdaki bileşenleri gerektirir:
+
+1. **Gemini API Key** - Google Generative AI'dan API key almanız gerekir
+2. **Docker & Docker Compose** - Veya lokal PostgreSQL + Redis
+3. **Node.js 18+** ve **npm**
+
+### Gemini API Key Alma
+
+1. [Google AI Studio](https://makersuite.google.com/app/apikey) sayfasına gidin
+2. "Create API Key" butonuna tıklayın
+3. API key'i `.env` dosyasına `GEMINI_API_KEY` olarak yapıştırın
+
+---
+
 ## 🚀 Hızlı Başlangıç / Quick Start
 
 ### 1. Docker ile Kurulum (Önerilen / Recommended)
@@ -10,7 +50,15 @@ Bu yöntem en kolay ve en güvenlidir.
 # packages/backend klasörüne gidin
 cd packages/backend
 
+# .env dosyasını oluşturun
+cp .env.example .env
+
+# .env dosyasını düzenleyin ve GEMINI_API_KEY'i ayarlayın
+nano .env
+
 # Docker container'ları başlatın
+# GEMINI_API_KEY environment variable'ını export edin
+export GEMINI_API_KEY="your-actual-api-key"
 docker-compose up -d
 
 # Migration'ları çalıştırın
@@ -19,11 +67,13 @@ npm run migrate
 # Seed data yükleyin
 npm run seed
 
-# Backend'i dev modunda çalıştırın
+# Backend'i dev modunda çalıştırın (opsiyonel - docker-compose zaten çalıştırıyor)
 npm run dev
 ```
 
 API Endpoint: `http://localhost:5000/api/v1`
+
+**Not:** Docker container içinde çalışan API, `npm run dev` ile otomatik olarak başlayacaktır.
 
 ---
 
@@ -105,7 +155,63 @@ npm run dev
 curl http://localhost:5000/health
 ```
 
-#### 2. Kullanıcı Kaydı
+#### 2. CV PDF Yükleme ve Parsing
+```bash
+# CV'nizi PDF olarak test edin
+curl -X POST http://localhost:5000/api/v1/cv/upload-pdf \
+  -F "file=@path/to/your/cv.pdf"
+```
+
+**Yanıt Örneği:**
+```json
+{
+  "success": true,
+  "message": "CV uploaded and parsed successfully",
+  "data": {
+    "parsedCV": {
+      "personalInfo": {
+        "fullName": "John Doe",
+        "email": "john@example.com",
+        "phone": "+1234567890",
+        "location": "San Francisco, CA",
+        "summary": "..."
+      },
+      "experience": [
+        {
+          "title": "Senior Software Engineer",
+          "company": "Tech Company",
+          "location": "San Francisco",
+          "startDate": "2020-01-01",
+          "endDate": null,
+          "isCurrent": true,
+          "description": "..."
+        }
+      ],
+      "skills": ["Python", "JavaScript", "Docker", "..."],
+      "education": [...],
+      "languages": [...],
+      "certifications": [...]
+    },
+    "summary": "Professional CV summary..."
+  }
+}
+```
+
+#### 3. İş İlanını Scraping ve Analiz
+```bash
+curl -X POST http://localhost:5000/api/v1/jobs/parse \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://www.linkedin.com/jobs/view/123456789"
+  }'
+```
+
+#### 4. Tabanı CV Al
+```bash
+curl http://localhost:5000/api/v1/cv/my-cv
+```
+
+#### 5. Kullanıcı Kaydı (Opsiyonel)
 ```bash
 curl -X POST http://localhost:5000/api/v1/auth/register \
   -H "Content-Type: application/json" \
@@ -116,7 +222,7 @@ curl -X POST http://localhost:5000/api/v1/auth/register \
   }'
 ```
 
-#### 3. Giriş
+#### 6. Giriş (Opsiyonel)
 ```bash
 curl -X POST http://localhost:5000/api/v1/auth/login \
   -H "Content-Type: application/json" \
@@ -124,12 +230,6 @@ curl -X POST http://localhost:5000/api/v1/auth/login \
     "email": "test@example.com",
     "password": "TestPassword123"
   }'
-```
-
-#### 4. Profili Al
-```bash
-curl http://localhost:5000/api/v1/auth/profile \
-  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
 
 ---
@@ -228,8 +328,15 @@ DB_NAME=your-production-db-name
 DB_USER=production_user
 DB_PASSWORD=your-strong-production-password
 
-# OpenAI API Key
+# Gemini AI API Key (Required)
+GEMINI_API_KEY=your-real-gemini-api-key
+
+# OpenAI API Key (Legacy - optional if using Gemini)
 OPENAI_API_KEY=sk-your-real-openai-api-key
+
+# Redis
+REDIS_HOST=your-production-redis-host
+REDIS_PORT=6379
 
 # CORS
 CORS_ORIGIN=https://yourdomain.com
