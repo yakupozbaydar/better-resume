@@ -108,6 +108,16 @@ export function Profile() {
       },
     },
     {
+      id: "debug",
+      title: "🐛 Debug & Test",
+      description: "Feature test ve API debugging",
+      icon: "wrench-screwdriver",
+      action: () => {
+        lightHaptic();
+        router.push("/profile/debug");
+      },
+    },
+    {
       id: "logout",
       title: "Çıkış Yap",
       icon: "arrow-left-end-on-rectangle",
