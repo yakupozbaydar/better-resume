@@ -3,6 +3,7 @@ import Joi from 'joi';
 const applicationController = require('../controllers/applicationController');
 const { validate, validateParams, validateQuery, schemas } = require('../middleware/validation');
 import { asyncHandler } from '../middleware/errorHandler';
+import { authenticateToken } from '../middleware/auth';
 
 const router = express.Router();
 
@@ -45,29 +46,34 @@ const getApplicationsQuerySchema = Joi.object({
 // Routes
 router.post(
   '/',
+  authenticateToken,
   validate(createApplicationSchema),
   asyncHandler(applicationController.createApplication.bind(applicationController))
 );
 
 router.get(
   '/',
+  authenticateToken,
   validateQuery(getApplicationsQuerySchema),
   asyncHandler(applicationController.getApplications.bind(applicationController))
 );
 
 router.get(
   '/stats',
+  authenticateToken,
   asyncHandler(applicationController.getStats.bind(applicationController))
 );
 
 router.get(
   '/:id',
+  authenticateToken,
   validateParams(schemas.id),
   asyncHandler(applicationController.getApplicationById.bind(applicationController))
 );
 
 router.put(
   '/:id',
+  authenticateToken,
   validateParams(schemas.id),
   validate(updateApplicationSchema),
   asyncHandler(applicationController.updateApplication.bind(applicationController))
@@ -75,6 +81,7 @@ router.put(
 
 router.delete(
   '/:id',
+  authenticateToken,
   validateParams(schemas.id),
   asyncHandler(applicationController.deleteApplication.bind(applicationController))
 );

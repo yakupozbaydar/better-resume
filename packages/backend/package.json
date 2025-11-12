@@ -6,7 +6,9 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/server.js",
-    "dev": "nodemon --watch src --ext ts,js --exec ts-node src/server.ts",
+    "dev": "docker-compose up -d && sleep 3 && nodemon --watch src --ext ts,js --exec ts-node src/server.ts",
+    "dev:orbstack": "docker compose up -d && sleep 3 && nodemon --watch src --ext ts,js --exec ts-node src/server.ts",
+    "dev:local": "nodemon --watch src --ext ts,js --exec ts-node src/server.ts",
     "dev:build": "tsc --watch",
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
@@ -17,6 +19,10 @@
     "lint": "eslint src/**/*.{js,ts} || true",
     "format": "prettier --write \"src/**/*.{js,ts}\"",
     "type-check": "tsc --noEmit",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "docker:clean": "docker-compose down -v",
     "clean": "rm -rf node_modules dist"
   },
   "keywords": [
@@ -32,11 +38,13 @@
   "license": "MIT",
   "dependencies": {
     "@google/generative-ai": "^0.3.0",
+    "@types/cookie-parser": "^1.4.10",
     "axios": "^1.6.2",
     "bcryptjs": "^2.4.3",
     "bull": "^4.12.0",
     "cheerio": "^1.0.0-rc.12",
     "compression": "^1.7.4",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "date-fns": "^2.30.0",
     "docx": "^8.5.0",

@@ -52,6 +52,14 @@ interface CVData {
   }>;
 }
 
+interface Template {
+  id: string;
+  name: string;
+  description: string;
+  isActive: boolean;
+  preview?: string | null;
+}
+
 const SAMPLE_CV_DATA: CVData = {
   personalInfo: {
     full_name: "Ahmet Yılmaz",
@@ -149,10 +157,36 @@ export function Debug() {
   const [customCVData, setCustomCVData] = useState<CVData>(SAMPLE_CV_DATA);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [templates, setTemplates] = useState<Template[]>([]);
+  const [selectedTemplate, setSelectedTemplate] = useState<string>("modern");
+  const [loadingTemplates, setLoadingTemplates] = useState(false);
+
+  // Fetch templates on mount
+  React.useEffect(() => {
+    const fetchTemplates = async () => {
+      try {
+        setLoadingTemplates(true);
+        const response = await httpClient.get<any>("/cv/templates");
+        if (response.data && Array.isArray(response.data)) {
+          setTemplates(response.data);
+          // Set first template as default
+          if (response.data.length > 0) {
+            setSelectedTemplate(response.data[0].id);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load templates:", err);
+      } finally {
+        setLoadingTemplates(false);
+      }
+    };
+
+    fetchTemplates();
+  }, []);
 
   // Tanstack Query mutation for PDF generation
   const pdfMutation = useMutation({
-    mutationFn: async (data: { cvData: CVData }) => {
+    mutationFn: async (data: { cvData: CVData; templateId?: string }) => {
       const token = getToken();
       if (token) {
         httpClient.setToken(token);
@@ -188,7 +222,7 @@ export function Debug() {
 
   // Tanstack Query mutation for CV optimization
   const optimizeMutation = useMutation({
-    mutationFn: async (data: { cvData: CVData; jobDescription: string }) => {
+    mutationFn: async (data: { cvData: CVData; jobDescription: string; templateId?: string }) => {
       const token = getToken();
       if (token) {
         httpClient.setToken(token);
@@ -241,7 +275,7 @@ export function Debug() {
       Alert.alert("Hata", "Lütfen 'Sample Data Doldur' butonuna basın");
       return;
     }
-    pdfMutation.mutate({ cvData: customCVData });
+    pdfMutation.mutate({ cvData: customCVData, templateId: selectedTemplate });
   };
 
   const handleOptimizeCVForJob = () => {
@@ -252,6 +286,7 @@ export function Debug() {
     optimizeMutation.mutate({
       cvData: customCVData,
       jobDescription: SAMPLE_JOB_DESCRIPTION,
+      templateId: selectedTemplate,
     });
   };
 
@@ -500,6 +535,71 @@ export function Debug() {
             />
           )}
         </View>
+
+        {/* Template Selection */}
+        <View className="bg-indigo-50 rounded-lg p-4 mb-6 border border-indigo-200">
+          <Text className="font-semibold text-gray-900 mb-3">
+            🎨 PDF Template Seç
+          </Text>
+          {loadingTemplates ? (
+            <View className="flex-row items-center justify-center py-4">
+              <ActivityIndicator color={colors.primary} size="small" />
+              <Text className="text-gray-600 text-sm ml-2">Şablonlar yükleniyor...</Text>
+            </View>
+          ) : templates.length > 0 ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              className="gap-2"
+              contentContainerStyle={{ gap: 8 }}
+            >
+              {templates.map((template) => (
+                <TouchableOpacity
+                  key={template.id}
+                  onPress={() => setSelectedTemplate(template.id)}
+                  className={`px-4 py-3 rounded-lg border-2 min-w-[120px] items-center justify-center ${
+                    selectedTemplate === template.id
+                      ? "bg-indigo-500 border-indigo-600"
+                      : "bg-white border-gray-300"
+                  }`}
+                >
+                  <Text
+                    className={`font-semibold text-sm ${
+                      selectedTemplate === template.id
+                        ? "text-white"
+                        : "text-gray-900"
+                    }`}
+                  >
+                    {template.name}
+                  </Text>
+                  <Text
+                    className={`text-xs mt-1 ${
+                      selectedTemplate === template.id
+                        ? "text-indigo-100"
+                        : "text-gray-600"
+                    }`}
+                  >
+                    {template.description?.substring(0, 20)}...
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          ) : (
+            <Text className="text-gray-600 text-sm">Şablon bulunamadı</Text>
+          )}
+          {selectedTemplate && (
+            <View className="mt-3 pt-3 border-t border-indigo-200">
+              <Text className="text-xs text-gray-700">
+                <Text className="font-semibold">Seçili Şablon:</Text> {templates.find(t => t.id === selectedTemplate)?.name}
+              </Text>
+              {templates.find(t => t.id === selectedTemplate)?.description && (
+                <Text className="text-xs text-gray-600 mt-1">
+                  {templates.find(t => t.id === selectedTemplate)?.description}
+                </Text>
+              )}
+            </View>
+          )}
+        </View>
       </View>
 
       {/* Response Section */}
@@ -563,17 +663,39 @@ export function Debug() {
       {/* API Info Section */}
       <View className="mx-5 mb-6 bg-blue-50 rounded-lg p-4 border border-blue-200">
         <Text className="font-bold text-blue-900 mb-2">ℹ️ API Bilgisi</Text>
-        <Text className="text-blue-800 text-xs font-mono">
+
+        <Text className="text-blue-800 text-xs font-mono font-bold">
+          GET /api/v1/cv/templates
+        </Text>
+        <Text className="text-blue-700 text-xs mt-1 mb-3">
+          Kullanılabilir PDF şablonlarını getir (Modern, Classic, Minimal)
+        </Text>
+
+        <Text className="text-blue-800 text-xs font-mono font-bold">
           POST /api/v1/cv/generate-pdf
         </Text>
-        <Text className="text-blue-700 text-xs mt-2 mb-3">
-          Custom CV verisi ile PDF oluştur veya mevcut CV'den direkt PDF indir.
+        <Text className="text-blue-700 text-xs mt-1 mb-3">
+          Custom CV verisi ile PDF oluştur. Parametreler:
         </Text>
-        <Text className="text-blue-800 text-xs font-mono">
+        <Text className="text-blue-700 text-xs font-mono ml-3 mb-3">
+          {`{
+  "cvData": {...},
+  "templateId": "modern" // veya "classic", "minimal"
+}`}
+        </Text>
+
+        <Text className="text-blue-800 text-xs font-mono font-bold">
           POST /api/v1/cv/optimize-for-job
         </Text>
-        <Text className="text-blue-700 text-xs mt-2">
-          🤖 AI ile CV'yi iş ilanına göre optimize et ve PDF oluştur (Gemini API).
+        <Text className="text-blue-700 text-xs mt-1 mb-2">
+          🤖 AI ile CV'yi iş ilanına göre optimize et ve PDF oluştur (Gemini API). Parametreler:
+        </Text>
+        <Text className="text-blue-700 text-xs font-mono ml-3">
+          {`{
+  "cvData": {...},
+  "jobDescription": "...",
+  "templateId": "modern" // optional
+}`}
         </Text>
       </View>
 

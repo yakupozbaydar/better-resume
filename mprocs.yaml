@@ -1,8 +1,12 @@
 procs:
   mobile:
     cwd: ./packages/mobile
-    shell: yarn start
-  
+    shell: yarn web
+    # NOTE: Using 'yarn web' for Expo web (localhost works on browser)
+    # For native apps (iOS/Android), use 'yarn start' and connect to emulator
+    # But be aware: emulator localhost != host machine localhost
+    # Use http://10.0.2.2:3001 for Android, http://192.168.1.x:3001 for iOS
+
   backend:
     cwd: ./packages/backend
     shell: yarn dev

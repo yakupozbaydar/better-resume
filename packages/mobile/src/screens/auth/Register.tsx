@@ -1,3 +1,24 @@
+/**
+ * Register Screen
+ *
+ * Auth Flow:
+ * 1. useRedirectIfAuthenticated() - Zaten giriş yapmışsa /(tabs) e yönlendir
+ * 2. useForm() - Form validation (email, password, fullName)
+ * 3. useRegister() - Email/password ile kayıt yap
+ * 4. Otomatik state update - Token + user legendstate'e kaydedilir
+ * 5. Otomatik redirect - Kayıt başarılıysa /(tabs) e yönlendir
+ *
+ * Legendstate Integration:
+ * - authState$ observable ile state yönetimi
+ * - useRegister() mutation hook ile HTTP istek
+ * - httpClient token otomatik güncellenir
+ * - onLogin callback'ler tetiklenir (kayıttan sonra)
+ *
+ * Persistence:
+ * - Token ve user MMKV'de otomatik kaydedilir
+ * - App restart'ı sonrasında session geri yüklenir
+ */
+
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import React from "react";
 import { router } from "expo-router";
@@ -15,7 +36,7 @@ import { Checkbox } from "@/components/Checkbox";
 import { SeperatorLine } from "@/components/SeperatorLine";
 import { usePlatformAuth } from "@/utils/usePlatformAuth";
 import { PlatformButton } from "@/components/PlatformButton";
-import { useRegister, useRedirectIfAuthenticated } from "@/hooks/useAuth";
+import { useRegister, useRedirectIfAuthenticated, useAuthCallback } from "@/hooks/useAuth";
 
 const registerSchema = z.object({
   email: z

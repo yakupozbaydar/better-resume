@@ -4,6 +4,7 @@ import authController from '../controllers/authController';
 const { validate } = require('../middleware/validation');
 const { authLimiter } = require('../middleware/rateLimiter');
 import { asyncHandler } from '../middleware/errorHandler';
+import { authenticateToken } from '../middleware/auth';
 
 const router = express.Router();
 
@@ -11,10 +12,15 @@ const router = express.Router();
 const registerSchema = Joi.object({
   email: Joi.string().email().required(),
   password: Joi.string()
-    .min(6)
+    .min(12)
+    .pattern(/[a-z]/, { name: 'lowercase' })
+    .pattern(/[A-Z]/, { name: 'uppercase' })
+    .pattern(/[0-9]/, { name: 'number' })
+    .pattern(/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/, { name: 'special' })
     .required()
     .messages({
-      'string.min': 'Şifre en az 6 karakter olmalıdır',
+      'string.min': 'Şifre en az 12 karakter olmalıdır',
+      'string.pattern.base': 'Şifre en az bir {#name} karakter içermelidir',
     }),
   fullName: Joi.string().min(2).max(100).required(),
 });
@@ -56,16 +62,19 @@ router.post(
 
 router.post(
   '/logout',
+  authenticateToken,
   asyncHandler(authController.logout.bind(authController))
 );
 
 router.get(
   '/profile',
+  authenticateToken,
   asyncHandler(authController.getProfile.bind(authController))
 );
 
 router.put(
   '/profile',
+  authenticateToken,
   validate(updateProfileSchema),
   asyncHandler(authController.updateProfile.bind(authController))
 );

@@ -30,14 +30,22 @@ const apiLimiter = rateLimit({
 });
 
 // Strict limiter for auth endpoints
+// Development mode'da daha gevişlemeyi sağlayıp production'da sıkılaştırılabilir
 const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 5, // 5 requests per window
+  windowMs: process.env.NODE_ENV === 'development' ? 60 * 1000 : 15 * 60 * 1000, // 1 min (dev) / 15 min (prod)
+  max: process.env.NODE_ENV === 'development' ? 50 : 5, // 50 requests/min (dev) / 5 per 15min (prod)
   message: {
     success: false,
     message: 'Too many authentication attempts, please try again later.',
   },
-  skipSuccessfulRequests: true,
+  skipSuccessfulRequests: false, // Count successful requests too
+  skip: (req) => {
+    // Skip rate limiting for localhost in development (exact match only)
+    if (process.env.NODE_ENV === 'development') {
+      return req.ip === '::1' || req.ip === '127.0.0.1';
+    }
+    return false;
+  },
 });
 
 // Limiter for scraping endpoints (more restrictive)

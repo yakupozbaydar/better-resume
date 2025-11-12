@@ -7,12 +7,29 @@ import type { ApiResponse } from "./types";
 const getApiBaseUrl = () => {
   // If explicitly set in app.json, use that
   if (Constants.expoConfig?.extra?.apiUrl) {
+    console.log("[HTTP Client] Using API URL from app.json:", Constants.expoConfig.extra.apiUrl);
     return Constants.expoConfig.extra.apiUrl;
   }
 
-  // Fallback: use localhost for web/simulator, local IP for physical device
-  if (Platform.OS === "web" || __DEV__) {
+  // For web platform, use localhost
+  if (Platform.OS === "web") {
+    console.log("[HTTP Client] Web platform detected, using localhost:3001");
     return "http://localhost:3001";
+  }
+
+  // For native (iOS/Android) in development, use machine IP instead of localhost
+  // This allows emulator/simulator to reach the host machine
+  if (__DEV__) {
+    console.log("[HTTP Client] Development mode, trying to detect machine IP");
+    // Common IPs for emulator->host communication
+    // Android emulator: 10.0.2.2 reaches host
+    // iOS simulator: 127.0.0.1 or 192.168.x.x reaches host
+    // For maximum compatibility, try 10.0.2.2 first (Android standard)
+    try {
+      return "http://10.0.2.2:3001"; // Android emulator default
+    } catch {
+      return "http://192.168.1.2:3001";
+    }
   }
 
   return "http://192.168.1.2:3001";

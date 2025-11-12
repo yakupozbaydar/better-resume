@@ -5,8 +5,15 @@ import { Request, Response, NextFunction, AuthRequest, JwtPayload } from '../typ
 
 export const authenticateToken = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
+    // Try to get token from Authorization header or cookies
+    let token = null;
     const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      token = authHeader.split(' ')[1]; // Bearer TOKEN format
+    } else if ((req as any).cookies && (req as any).cookies.accessToken) {
+      token = (req as any).cookies.accessToken; // From HttpOnly cookie
+    }
 
     if (!token) {
       res.status(401).json({

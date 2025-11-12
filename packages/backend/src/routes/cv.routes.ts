@@ -5,6 +5,7 @@ import cvController from '../controllers/cvController';
 const { validate, validateParams, validateQuery, schemas } = require('../middleware/validation');
 const { aiLimiter } = require('../middleware/rateLimiter');
 import { asyncHandler } from '../middleware/errorHandler';
+import { authenticateToken } from '../middleware/auth';
 
 const router = express.Router();
 
@@ -55,17 +56,20 @@ const getVersionsQuerySchema = Joi.object({
 // Routes
 router.get(
   '/my-cv',
+  authenticateToken,
   asyncHandler(cvController.getMyCV.bind(cvController))
 );
 
 router.put(
   '/my-cv',
+  authenticateToken,
   validate(updateCVSchema),
   asyncHandler(cvController.updateMyCV.bind(cvController))
 );
 
 router.post(
   '/generate',
+  authenticateToken,
   aiLimiter,
   validate(generateCVSchema),
   asyncHandler(cvController.generateCV.bind(cvController))
@@ -73,23 +77,27 @@ router.post(
 
 router.get(
   '/versions',
+  authenticateToken,
   validateQuery(getVersionsQuerySchema),
   asyncHandler(cvController.getCVVersions.bind(cvController))
 );
 
 router.get(
   '/versions/:id',
+  authenticateToken,
   validateParams(schemas.id),
   asyncHandler(cvController.getCVVersionById.bind(cvController))
 );
 
 router.get(
   '/export/:id',
+  authenticateToken,
   validateParams(schemas.id),
   validateQuery(exportQuerySchema),
   asyncHandler(cvController.exportCV.bind(cvController))
 );
 
+// Public endpoint - no authentication required
 router.get(
   '/templates',
   asyncHandler(cvController.getTemplates.bind(cvController))
@@ -97,6 +105,7 @@ router.get(
 
 router.post(
   '/upload-pdf',
+  authenticateToken,
   aiLimiter,
   upload.single('file'),
   asyncHandler(cvController.uploadAndParsePDF.bind(cvController))
@@ -104,11 +113,13 @@ router.post(
 
 router.post(
   '/generate-pdf',
+  authenticateToken,
   asyncHandler(cvController.generatePDFFromData.bind(cvController))
 );
 
 router.post(
   '/optimize-for-job',
+  authenticateToken,
   aiLimiter,
   asyncHandler(cvController.optimizeCVForJob.bind(cvController))
 );

@@ -11,7 +11,7 @@ JobMatch mobil uygulaması, kullanıcılara iş ilanlarını parse etmeye, CV'le
 - TanStack Query (veri yönetimi)
 - React Hook Form + Zod (form validation)
 - Tailwind CSS (NativeWind)
-- Zustand (state management)
+- legendstae (state management)
 
 ---
 
@@ -481,7 +481,7 @@ src/
 │   ├── cvService.ts                  (NEW)
 │   └── applicationService.ts         (NEW)
 ├── store/
-│   ├── authStore.ts                  (NEW - Zustand)
+│   ├── authStore.ts                  (NEW - Legendstate)
 │   ├── jobStore.ts                   (NEW)
 │   ├── cvStore.ts                    (NEW)
 │   └── applicationStore.ts           (NEW)
@@ -545,7 +545,7 @@ src/
 
 ### ❌ Still Needed
 - Backend API integration
-- State management (Zustand stores)
+- State management (Legendstate stores)
 - Data fetching hooks (TanStack Query)
 - Service layer
 - Most feature screens

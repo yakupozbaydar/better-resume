@@ -75,6 +75,21 @@ class AuthController {
 
       logger.info('User registered successfully', { userId: user.id, email });
 
+      // Set tokens in HttpOnly cookies
+      res.cookie('accessToken', accessToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: 60 * 60 * 1000, // 1 hour
+      });
+
+      res.cookie('refreshToken', refreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      });
+
       res.status(201).json({
         success: true,
         message: 'User registered successfully',
@@ -84,8 +99,6 @@ class AuthController {
             email: user.email,
             fullName: user.fullName,
           },
-          accessToken,
-          refreshToken,
         },
       });
     } catch (error) {
@@ -137,6 +150,21 @@ class AuthController {
 
       logger.info('User logged in successfully', { userId: user.id, email });
 
+      // Set tokens in HttpOnly cookies
+      res.cookie('accessToken', accessToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: 60 * 60 * 1000, // 1 hour
+      });
+
+      res.cookie('refreshToken', refreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      });
+
       res.json({
         success: true,
         message: 'Login successful',
@@ -146,8 +174,6 @@ class AuthController {
             email: user.email,
             fullName: user.fullName,
           },
-          accessToken,
-          refreshToken,
         },
       });
     } catch (error) {

@@ -35,37 +35,42 @@ services:
       timeout: 3s
       retries: 5
 
-  api:
-    build: .
-    container_name: jobmatcher-api
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    ports:
-      - "3001:3001"
-    environment:
-      NODE_ENV: development
-      PORT: 3001
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_NAME: jobmatch_db
-      DB_USER: postgres
-      DB_PASSWORD: postgres
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-      JWT_SECRET: development_jwt_secret_change_in_production
-      JWT_REFRESH_SECRET: development_refresh_secret_change_in_production
-      GEMINI_API_KEY: ${GEMINI_API_KEY}
-      OPENAI_API_KEY: ${OPENAI_API_KEY}
-    volumes:
-      - ./src:/usr/src/app/src
-      - ./uploads:/usr/src/app/uploads
-      - ./logs:/usr/src/app/logs
-    networks:
-      - jobmatcher-network
-    command: npm run dev
+  # NOTE: API service commented out for local development
+  # When using mprocs/turbo for local dev, backend runs on host machine
+  # Only postgres and redis containers are needed
+  # Uncomment this section if running full stack in Docker
+
+  # api:
+  #   build: .
+  #   container_name: jobmatcher-api
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #     redis:
+  #       condition: service_healthy
+  #   ports:
+  #     - "3001:3001"
+  #   environment:
+  #     NODE_ENV: development
+  #     PORT: 3001
+  #     DB_HOST: postgres
+  #     DB_PORT: 5432
+  #     DB_NAME: jobmatch_db
+  #     DB_USER: postgres
+  #     DB_PASSWORD: postgres
+  #     REDIS_HOST: redis
+  #     REDIS_PORT: 6379
+  #     JWT_SECRET: development_jwt_secret_change_in_production
+  #     JWT_REFRESH_SECRET: development_refresh_secret_change_in_production
+  #     GEMINI_API_KEY: ${GEMINI_API_KEY}
+  #     OPENAI_API_KEY: ${OPENAI_API_KEY}
+  #   volumes:
+  #     - ./src:/usr/src/app/src
+  #     - ./uploads:/usr/src/app/uploads
+  #     - ./logs:/usr/src/app/logs
+  #   networks:
+  #     - jobmatcher-network
+  #   command: npm run dev
 
 volumes:
   postgres_data:

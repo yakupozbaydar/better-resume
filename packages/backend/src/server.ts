@@ -5,11 +5,12 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import compression from 'compression';
+import cookieParser from 'cookie-parser';
 import { connectRedis } from './config/redis';
 import logger from './config/logger';
 import { errorHandler, notFound } from './middleware/errorHandler';
 import { apiLimiter } from './middleware/rateLimiter';
-import { optionalAuth } from './middleware/auth';
+import { authenticateToken } from './middleware/auth';
 
 // Import routes
 import authRoutes from './routes/auth.routes';
@@ -54,6 +55,9 @@ app.use(cors(corsOptions));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+// Cookie parser
+app.use(cookieParser());
+
 // Compression
 app.use(compression());
 
@@ -64,11 +68,8 @@ if (process.env.NODE_ENV === 'development') {
   app.use(morgan('combined', { stream: (logger as any).stream }));
 }
 
-// Rate limiting (disabled for testing)
-// app.use('/api', apiLimiter);
-
-// Optional authentication for all API requests
-app.use('/api', optionalAuth);
+// Rate limiting (enabled for security)
+app.use('/api', apiLimiter);
 
 // Static files
 app.use('/uploads', express.static('uploads'));
