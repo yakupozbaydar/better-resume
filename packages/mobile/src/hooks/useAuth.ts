@@ -3,13 +3,8 @@ import { useValue } from "@legendapp/state/react";
 import { useMutation } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { authService } from "@/services/auth.service";
-import { userService } from "@/services/user.service";
-import { localAuthService } from "@/services/local-auth.service";
 import { authState$, getCurrentUser, isAuthenticated, getToken } from "@/store/auth.state";
-import type { LoginRequest, RegisterRequest, User } from "@/services/types";
-
-// Toggle this to switch between local and API auth
-const USE_LOCAL_AUTH = false;
+import type { LoginRequest, RegisterRequest, User, ApiResponse, AuthResponse } from "@/services/types";
 
 /**
  * Main authentication hook that provides access to auth state and actions
@@ -51,55 +46,37 @@ export const useAuth = () => {
  * Hook for login mutation with automatic state management
  */
 export const useLogin = () => {
-  return useMutation({
+  return useMutation<ApiResponse<AuthResponse>, Error, LoginRequest>({
     mutationFn: async (credentials: LoginRequest) => {
       authState$.setLoading(true);
-
-      // Use local auth for demo
-      if (USE_LOCAL_AUTH) {
-        const response = await localAuthService.login(credentials);
-        return response;
-      }
-
-      // Use API auth
       const response = await authService.login(credentials);
       return response;
     },
     onSuccess: async (response, variables) => {
-      if (USE_LOCAL_AUTH) {
-        // Local auth response
-        if (response.success && response.token && response.user) {
-          authState$.setAuthState(response.token, response.user);
-          console.log("[useLogin] Local login successful:", response.user);
-          router.replace("/(tabs)");
-        } else {
-          authState$.setLoading(false);
-        }
+      if (response.success && response.data) {
+        const { accessToken, refreshToken, user } = response.data;
+        
+        console.log("[useLogin] Login response user:", user);
+
+        // Token'ı set et
+        authService.setToken(accessToken);
+
+        // Backend'den gelen user bilgisini User tipine dönüştür
+        const fullUser: User = {
+          id: user.id,
+          email: user.email,
+          fullName: user.fullName,
+          role: "user",
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+
+        authState$.setAuthState(accessToken, fullUser);
+        console.log("[useLogin] Login successful:", fullUser);
+        router.replace("/(tabs)");
       } else {
-        // API auth response
-        if (response.success && response.data?.accessToken && response.data?.user) {
-          console.log("[useLogin] Login response user:", response.data.user);
-
-          // Token'ı set et
-          authService.setToken(response.data.accessToken);
-
-          // Backend'den gelen user bilgisini kullan
-          const user: User = {
-            id: response.data.user.id || "",
-            email: response.data.user.email || variables.email,
-            fullName: response.data.user.fullName || "",
-            role: "user",
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          };
-
-          authState$.setAuthState(response.data.accessToken, user);
-          console.log("[useLogin] Login successful:", user);
-          router.replace("/(tabs)");
-        } else {
-          authState$.setLoading(false);
-          console.error("[useLogin] Invalid response structure:", response);
-        }
+        authState$.setLoading(false);
+        console.error("[useLogin] Invalid response structure:", response);
       }
     },
     onError: (error) => {
@@ -113,55 +90,37 @@ export const useLogin = () => {
  * Hook for register mutation with automatic state management
  */
 export const useRegister = () => {
-  return useMutation({
+  return useMutation<ApiResponse<AuthResponse>, Error, RegisterRequest>({
     mutationFn: async (data: RegisterRequest) => {
       authState$.setLoading(true);
-
-      // Use local auth for demo
-      if (USE_LOCAL_AUTH) {
-        const response = await localAuthService.register(data);
-        return response;
-      }
-
-      // Use API auth
       const response = await authService.register(data);
       return response;
     },
     onSuccess: async (response, variables) => {
-      if (USE_LOCAL_AUTH) {
-        // Local auth response
-        if (response.success && response.token && response.user) {
-          authState$.setAuthState(response.token, response.user);
-          console.log("[useRegister] Local registration successful:", response.user);
-          router.replace("/(tabs)");
-        } else {
-          authState$.setLoading(false);
-        }
+      if (response.success && response.data) {
+        const { accessToken, refreshToken, user } = response.data;
+        
+        console.log("[useRegister] Register response user:", user);
+
+        // Token'ı set et
+        authService.setToken(accessToken);
+
+        // Backend'den gelen user bilgisini User tipine dönüştür
+        const fullUser: User = {
+          id: user.id,
+          email: user.email,
+          fullName: user.fullName,
+          role: "user",
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+
+        authState$.setAuthState(accessToken, fullUser);
+        console.log("[useRegister] Registration successful:", fullUser);
+        router.replace("/(tabs)");
       } else {
-        // API auth response
-        if (response.success && response.data?.accessToken && response.data?.user) {
-          console.log("[useRegister] Register response user:", response.data.user);
-
-          // Token'ı set et
-          authService.setToken(response.data.accessToken);
-
-          // Backend'den gelen user bilgisini kullan
-          const user: User = {
-            id: response.data.user.id || "",
-            email: response.data.user.email || variables.email,
-            fullName: response.data.user.fullName || variables.fullName,
-            role: "user",
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          };
-
-          authState$.setAuthState(response.data.accessToken, user);
-          console.log("[useRegister] Registration successful:", user);
-          router.replace("/(tabs)");
-        } else {
-          authState$.setLoading(false);
-          console.error("[useRegister] Invalid response structure:", response);
-        }
+        authState$.setLoading(false);
+        console.error("[useRegister] Invalid response structure:", response);
       }
     },
     onError: (error) => {

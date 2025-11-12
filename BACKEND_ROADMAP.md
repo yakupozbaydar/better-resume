@@ -145,18 +145,18 @@ jobmatch-backend/
 
 ```bash
 # 1. Bağımlılıkları yükle
-npm install
+yarn install
 
 # 2. .env dosyasını oluştur
 cp .env.example .env
 # .env dosyasını düzenle (DB, Redis, OpenAI key)
 
 # 3. Database'i hazırla
-npm run migrate
-npm run seed
+yarn migrate
+yarn seed
 
 # 4. Başlat
-npm run dev
+yarn dev
 ```
 
 #### Docker ile (2 dakika):

@@ -10,13 +10,16 @@ import {
   Share,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useValue } from "@legendapp/state/react";
+import { useMutation } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { Icon } from "@/components/Icon";
 import { colors } from "@/style/colors";
 import { TABBAR_PADDING } from "@/components/CustomTabBar";
 import { lightHaptic } from "@/utils/haptics";
 import { useAuth } from "@/hooks/useAuth";
-import { apiClient } from "@/api/client";
+import { httpClient } from "@/services";
+import { getToken, authState$ } from "@/store/auth.state";
 
 interface CVData {
   personalInfo?: {
@@ -105,54 +108,151 @@ const SAMPLE_CV_DATA: CVData = {
   ],
 };
 
+const SAMPLE_JOB_DESCRIPTION = `Senior React Native Developer 
+
+We are looking for a Senior React Native Developer at HangiKredi, which is Turkey's leading platform in the banking products comparison and application category since 2006, constantly renewing itself with its dynamic and financial assistant vision, visited by three out of every four people who conduct online loan research every year.
+
+QUALIFICATIONS
+
+BA Degree in Software Engineer / Computer Programming / A related field or equivalent practical experience
+3+ years experience with React Native
+Firm grasp of the JavaScript (and TypeScript) language and its nuances, including ES6+ syntax
+Strong knowledge of Custom Hooks
+Strong knowledge of Bridge and Native Modules
+Dependency management with NPM, YARN or other systems
+At least 4 apps in production
+General knowledge of design patterns
+Experience releasing apps in Google Play Store, iOS App Store
+Ability to write well-documented, clean and testable code
+Familiarity with native build tools, like XCode, Gradle, Android Studio etc.
+Core technical skills : JavaScript, React Native, OOP, RESTful API, Ability to write reusable modular and well-performing code
+Working experience with Git
+Sense of humour and curiosity are always appreciated
+
+RESPONSIBILITIES
+
+Developing mobile applications for iOS and Android platforms using React Native
+Creating user-friendly and effective mobile application interfaces in accordance with UI/UX design
+Analyzing business requirements and developing technical solutions
+Designing efficient and sustainable code following best practices
+Testing mobile applications, identifying and fixing errors
+Analyzing and optimizing performance issues
+Integrating data using web services and API
+Collaborating with the backend team to ensure secure and effective data communication`;
+
 export function Debug() {
   const { top } = useSafeAreaInsets();
-  const { accessToken } = useAuth();
-  const [loading, setLoading] = useState(false);
+  const { token } = useAuth();
+  const user = useValue(authState$.user);
   const [response, setResponse] = useState<any>(null);
-  const [error, setError] = useState<string | null>(null);
   const [useCustomData, setUseCustomData] = useState(false);
   const [customCVData, setCustomCVData] = useState<CVData>(SAMPLE_CV_DATA);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleGeneratePDF = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      setResponse(null);
+  // Tanstack Query mutation for PDF generation
+  const pdfMutation = useMutation({
+    mutationFn: async (data: { cvData: CVData }) => {
+      const token = getToken();
+      if (token) {
+        httpClient.setToken(token);
+      }
 
-      const payload = useCustomData
-        ? { cvData: customCVData }
-        : {};
+      console.log("🔍 Sending PDF request:", data);
+      const result = await httpClient.post("/cv/generate-pdf", data);
 
-      console.log("🔍 PDF Generation Request:", payload);
-
-      const response = await apiClient.post(
-        "/cv/generate-pdf",
-        payload
-      );
-
-      console.log("✅ PDF Generated successfully");
+      // httpClient now throws errors directly, result will only be here if success
+      return result.data;
+    },
+    onSuccess: (data) => {
+      console.log("✅ PDF generated:", data);
       setResponse({
         status: "success",
         message: "PDF başarıyla oluşturuldu!",
         timestamp: new Date().toISOString(),
+        data,
       });
-
-      Alert.alert(
-        "Başarılı",
-        "PDF başarıyla oluşturuldu ve indirilmeye hazır!"
-      );
-    } catch (err: any) {
-      console.error("❌ PDF Generation Error:", err);
-      const errorMsg =
-        err.response?.data?.message ||
-        err.message ||
-        "Bilinmeyen bir hata oluştu";
-      setError(errorMsg);
+      Alert.alert("Başarılı", "PDF başarıyla oluşturuldu!");
+    },
+    onError: (error: any) => {
+      console.error("❌ PDF Error:", error);
+      const errorMsg = error?.message || "Bilinmeyen bir hata oluştu";
       Alert.alert("Hata", errorMsg);
-    } finally {
-      setLoading(false);
+      setResponse({
+        status: "error",
+        message: errorMsg,
+        timestamp: new Date().toISOString(),
+      });
+    },
+  });
+
+  // Tanstack Query mutation for CV optimization
+  const optimizeMutation = useMutation({
+    mutationFn: async (data: { cvData: CVData; jobDescription: string }) => {
+      const token = getToken();
+      if (token) {
+        httpClient.setToken(token);
+      }
+
+      console.log("🤖 Optimizing CV for job...");
+      const result = await httpClient.post("/cv/optimize-for-job", data);
+      return result.data;
+    },
+    onSuccess: (data) => {
+      console.log("✅ CV optimized:", data);
+      setResponse({
+        status: "success",
+        message: "CV başarıyla optimize edildi ve PDF oluşturuldu!",
+        timestamp: new Date().toISOString(),
+        data,
+      });
+      Alert.alert(
+        "Başarılı!",
+        `CV optimize edildi!\n\n${data.optimizationSummary || ""}`,
+        [
+          {
+            text: "PDF'i Aç",
+            onPress: () => {
+              if (data.pdf?.downloadUrl) {
+                Share.share({
+                  message: `CV PDF: ${data.pdf.downloadUrl}`,
+                });
+              }
+            },
+          },
+          { text: "Tamam" },
+        ]
+      );
+    },
+    onError: (error: any) => {
+      console.error("❌ CV Optimization Error:", error);
+      const errorMsg = error?.message || "CV optimize edilemedi";
+      Alert.alert("Hata", errorMsg);
+      setResponse({
+        status: "error",
+        message: errorMsg,
+        timestamp: new Date().toISOString(),
+      });
+    },
+  });
+
+  const handleGeneratePDF = () => {
+    if (!useCustomData) {
+      Alert.alert("Hata", "Lütfen 'Sample Data Doldur' butonuna basın");
+      return;
     }
+    pdfMutation.mutate({ cvData: customCVData });
+  };
+
+  const handleOptimizeCVForJob = () => {
+    if (!useCustomData) {
+      Alert.alert("Hata", "Lütfen 'Sample Data Doldur' butonuna basın");
+      return;
+    }
+    optimizeMutation.mutate({
+      cvData: customCVData,
+      jobDescription: SAMPLE_JOB_DESCRIPTION,
+    });
   };
 
   const handleGetCVVersions = async () => {
@@ -160,13 +260,19 @@ export function Debug() {
       setLoading(true);
       setError(null);
 
-      const response = await apiClient.get("/cv/versions?page=1&limit=10");
+      // Set token if available (for testing without auth)
+      const token = getToken();
+      if (token) {
+        httpClient.setToken(token);
+      }
 
-      console.log("✅ CV Versions:", response.data);
-      setResponse(response.data);
+      const response = await httpClient.get<any>("/cv/versions?page=1&limit=10");
+
+      console.log("✅ CV Versions:", response);
+      setResponse(response);
     } catch (err: any) {
       const errorMsg =
-        err.response?.data?.message ||
+        err?.error?.message ||
         err.message ||
         "Bilinmeyen bir hata oluştu";
       setError(errorMsg);
@@ -180,13 +286,19 @@ export function Debug() {
       setLoading(true);
       setError(null);
 
-      const response = await apiClient.get("/cv/my-cv");
+      // Set token if available (for testing without auth)
+      const token = getToken();
+      if (token) {
+        httpClient.setToken(token);
+      }
 
-      console.log("✅ My CV:", response.data);
-      setResponse(response.data);
+      const response = await httpClient.get<any>("/cv/my-cv");
+
+      console.log("✅ My CV:", response);
+      setResponse(response);
     } catch (err: any) {
       const errorMsg =
-        err.response?.data?.message ||
+        err?.error?.message ||
         err.message ||
         "Bilinmeyen bir hata oluştu";
       setError(errorMsg);
@@ -306,15 +418,15 @@ export function Debug() {
 
           <TouchableOpacity
             onPress={handleGeneratePDF}
-            disabled={loading}
+            disabled={pdfMutation.isPending}
             className="bg-red-50 rounded-lg p-4 flex-row items-center"
             style={{
               borderWidth: 2,
               borderColor: colors.error,
-              opacity: loading ? 0.6 : 1,
+              opacity: pdfMutation.isPending ? 0.6 : 1,
             }}
           >
-            {loading ? (
+            {pdfMutation.isPending ? (
               <ActivityIndicator color={colors.error} className="mr-3" />
             ) : (
               <Icon icon="document-arrow-down" size={20} color={colors.error} className="mr-3" />
@@ -323,6 +435,29 @@ export function Debug() {
               <Text className="font-bold text-gray-900">PDF Oluştur</Text>
               <Text className="text-xs text-gray-500 mt-1">
                 CV'den PDF dosyası oluştur (İndir)
+              </Text>
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={handleOptimizeCVForJob}
+            disabled={optimizeMutation.isPending}
+            className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg p-4 flex-row items-center"
+            style={{
+              borderWidth: 2,
+              borderColor: "#6366f1",
+              opacity: optimizeMutation.isPending ? 0.6 : 1,
+            }}
+          >
+            {optimizeMutation.isPending ? (
+              <ActivityIndicator color="#6366f1" className="mr-3" />
+            ) : (
+              <Icon icon="sparkles" size={20} color="#6366f1" className="mr-3" />
+            )}
+            <View className="flex-1">
+              <Text className="font-bold text-gray-900">🤖 İş İlanına Göre Optimize Et</Text>
+              <Text className="text-xs text-gray-500 mt-1">
+                AI ile CV'yi iş ilanına göre optimize edip PDF oluştur
               </Text>
             </View>
           </TouchableOpacity>
@@ -378,7 +513,7 @@ export function Debug() {
           )}
         </View>
 
-        {!response && !error ? (
+        {!response ? (
           <View className="bg-gray-50 rounded-lg p-4 border border-gray-200">
             <Text className="text-gray-500 text-center">
               Henüz hiçbir response yok
@@ -386,25 +521,25 @@ export function Debug() {
           </View>
         ) : null}
 
-        {error && (
+        {response?.status === "error" && (
           <View className="bg-red-50 rounded-lg p-4 border border-red-200 mb-3">
             <View className="flex-row items-start gap-3">
               <Icon icon="exclamation-circle" size={20} color={colors.error} />
               <View className="flex-1">
                 <Text className="font-bold text-red-800">Hata</Text>
-                <Text className="text-red-700 text-sm mt-1">{error}</Text>
+                <Text className="text-red-700 text-sm mt-1">{response.message}</Text>
               </View>
             </View>
           </View>
         )}
 
-        {response && (
+        {response?.status === "success" && (
           <View className="bg-green-50 rounded-lg p-4 border border-green-200">
             <View className="flex-row items-start gap-3 mb-3">
               <Icon icon="check-circle" size={20} color="#10B981" />
               <View className="flex-1">
                 <Text className="font-bold text-green-800">
-                  {response.message || "Başarılı"}
+                  {response.message}
                 </Text>
                 {response.timestamp && (
                   <Text className="text-green-700 text-xs mt-1">
@@ -414,10 +549,10 @@ export function Debug() {
               </View>
             </View>
 
-            {Object.keys(response).length > 2 && (
+            {response.data && (
               <View className="bg-white rounded p-3 mt-3">
                 <Text className="text-xs font-mono text-gray-600">
-                  {JSON.stringify(response, null, 2)}
+                  {JSON.stringify(response.data, null, 2)}
                 </Text>
               </View>
             )}
@@ -431,8 +566,14 @@ export function Debug() {
         <Text className="text-blue-800 text-xs font-mono">
           POST /api/v1/cv/generate-pdf
         </Text>
-        <Text className="text-blue-700 text-xs mt-2">
+        <Text className="text-blue-700 text-xs mt-2 mb-3">
           Custom CV verisi ile PDF oluştur veya mevcut CV'den direkt PDF indir.
+        </Text>
+        <Text className="text-blue-800 text-xs font-mono">
+          POST /api/v1/cv/optimize-for-job
+        </Text>
+        <Text className="text-blue-700 text-xs mt-2">
+          🤖 AI ile CV'yi iş ilanına göre optimize et ve PDF oluştur (Gemini API).
         </Text>
       </View>
 
@@ -440,10 +581,18 @@ export function Debug() {
       <View className="mx-5 mb-10 bg-gray-100 rounded-lg p-4 border border-gray-300">
         <Text className="font-bold text-gray-900 mb-2">🔧 Debug Bilgisi</Text>
         <Text className="text-gray-700 text-xs font-mono">
-          Token: {accessToken ? "✅ Aktif" : "❌ Yok"}
+          Token: {token ? "✅ Aktif" : "❌ Yok"}
+        </Text>
+        {token && (
+          <Text className="text-gray-600 text-xs font-mono mt-1 break-words">
+            {token.substring(0, 30)}...
+          </Text>
+        )}
+        <Text className="text-gray-700 text-xs font-mono mt-2">
+          API: http://localhost:3001/api/v1
         </Text>
         <Text className="text-gray-700 text-xs font-mono mt-1">
-          API: http://localhost:5000/api/v1
+          User: {user ? user.email || "Bilinmiyor" : "Login Değil"}
         </Text>
       </View>
     </ScrollView>

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -6,13 +6,17 @@ import {
   TouchableOpacity,
   FlatList,
   ActivityIndicator,
+  Alert,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
 import { colors } from "@/style/colors";
 import { TABBAR_PADDING } from "@/components/CustomTabBar";
 import { lightHaptic } from "@/utils/haptics";
+import { httpClient } from "@/services";
+import { getToken } from "@/store/auth.state";
 
 export interface CVData {
   id: string;
@@ -253,20 +257,63 @@ type TabType = "myCV" | "templates" | "versions";
 export function CVManagement() {
   const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<TabType>("myCV");
-  const [isLoading, setIsLoading] = useState(false);
+  const [selectedTemplate, setSelectedTemplate] = useState<string>("modern");
+
+  // Fetch My CV
+  const { data: myCV, isLoading: isLoadingCV, refetch: refetchCV } = useQuery({
+    queryKey: ["myCV"],
+    queryFn: async () => {
+      const token = getToken();
+      if (token) httpClient.setToken(token);
+      const response = await httpClient.get<any>("/cv/my-cv");
+      return response.data;
+    },
+    enabled: activeTab === "myCV",
+  });
+
+  // Fetch Templates
+  const { data: templates, isLoading: isLoadingTemplates } = useQuery({
+    queryKey: ["templates"],
+    queryFn: async () => {
+      const token = getToken();
+      if (token) httpClient.setToken(token);
+      const response = await httpClient.get<any>("/cv/templates");
+      return response.data || [];
+    },
+    enabled: activeTab === "templates",
+  });
+
+  // Fetch CV Versions
+  const { data: versionsData, isLoading: isLoadingVersions, refetch: refetchVersions } = useQuery({
+    queryKey: ["cvVersions"],
+    queryFn: async () => {
+      const token = getToken();
+      if (token) httpClient.setToken(token);
+      const response = await httpClient.get<any>("/cv/versions?page=1&limit=20");
+      return response.data;
+    },
+    enabled: activeTab === "versions",
+  });
 
   const handleEditCV = () => {
     lightHaptic();
     router.push("/(tabs)/cv/edit-cv");
   };
 
-  const handleSelectTemplate = () => {
+  const handleSelectTemplate = (templateId: string) => {
     lightHaptic();
+    setSelectedTemplate(templateId);
+    Alert.alert("Başarılı", `${templateId} şablonu seçildi!`);
   };
 
   const handleGenerateCV = () => {
     lightHaptic();
     router.push("/(tabs)/cv/create-cv");
+  };
+
+  const handleViewVersion = (versionId: string) => {
+    lightHaptic();
+    Alert.alert("CV Versiyonu", `Versiyon ${versionId} görüntüleniyor...`);
   };
 
   return (
@@ -309,9 +356,10 @@ export function CVManagement() {
       </View>
 
       {/* Content */}
-      {isLoading ? (
+      {(isLoadingCV || isLoadingTemplates || isLoadingVersions) ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" color={colors.primary} />
+          <Text className="text-textSecondary mt-3">Yükleniyor...</Text>
         </View>
       ) : (
         <ScrollView
@@ -323,59 +371,102 @@ export function CVManagement() {
         >
           {activeTab === "myCV" && (
             <View>
-              <CVCard cv={MOCK_CV} onPress={handleEditCV} />
+              {myCV ? (
+                <CVCard cv={{
+                  ...MOCK_CV,
+                  ...myCV,
+                  id: myCV.id || "1",
+                  completeness: Math.round((myCV.experience?.length || 0) * 20 + (myCV.education?.length || 0) * 20 + (myCV.skills?.length || 0) * 5),
+                  lastUpdated: myCV.updatedAt || myCV.createdAt || new Date().toISOString(),
+                }} onPress={handleEditCV} />
+              ) : (
+                <View className="bg-yellow-50 rounded-2xl p-5 mb-4 border border-yellow-200">
+                  <Text className="text-yellow-800 font-semibold">Henüz CV oluşturmadınız</Text>
+                  <Text className="text-yellow-700 text-sm mt-2">
+                    Başlamak için aşağıdaki butonları kullanın
+                  </Text>
+                </View>
+              )}
               <TouchableOpacity
                 onPress={handleEditCV}
-                className="bg-primary rounded-xl py-3 mb-3 items-center"
+                className="bg-primary rounded-xl py-3 mb-3 items-center flex-row justify-center"
               >
                 <Icon icon="edit" size={20} color="white" />
-                <Text className="text-white font-semibold mt-1">CV'mi Düzenle</Text>
+                <Text className="text-white font-semibold ml-2">CV'mi Düzenle</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleGenerateCV}
-                className="bg-blue-500 rounded-xl py-3 items-center"
+                className="bg-blue-500 rounded-xl py-3 items-center flex-row justify-center"
               >
                 <Icon icon="lightning" size={20} color="white" />
-                <Text className="text-white font-semibold mt-1">İş için CV Oluştur</Text>
+                <Text className="text-white font-semibold ml-2">İş için CV Oluştur</Text>
               </TouchableOpacity>
             </View>
           )}
 
           {activeTab === "templates" && (
             <View>
-              <Text className="text-textPrimary font-semibold text-lg mb-4">
+              <Text className="text-textPrimary font-semibold text-lg mb-2">
                 CV Şablonlarını Seçin
               </Text>
-              {MOCK_TEMPLATES.map((template) => (
-                <TemplateCard
-                  key={template.id}
-                  template={template}
-                  onSelect={handleSelectTemplate}
-                />
-              ))}
+              <Text className="text-textSecondary text-sm mb-4">
+                PDF oluşturulurken kullanılacak şablonu seçin
+              </Text>
+              {templates && templates.length > 0 ? (
+                templates.map((template: any) => (
+                  <TemplateCard
+                    key={template.id}
+                    template={{
+                      ...template,
+                      isActive: template.id === selectedTemplate
+                    }}
+                    onSelect={() => handleSelectTemplate(template.id)}
+                  />
+                ))
+              ) : (
+                <View className="items-center py-12">
+                  <Icon icon="document" size={48} color={colors.gray300} />
+                  <Text className="text-textSecondary text-sm mt-4">
+                    Şablon bulunamadı
+                  </Text>
+                </View>
+              )}
             </View>
           )}
 
           {activeTab === "versions" && (
             <View>
-              <Text className="text-textPrimary font-semibold text-lg mb-4">
+              <Text className="text-textPrimary font-semibold text-lg mb-2">
                 CV Sürümleri
               </Text>
-              {MOCK_VERSIONS.length === 0 ? (
-                <View className="items-center py-12">
+              <Text className="text-textSecondary text-sm mb-4">
+                Farklı iş ilanları için oluşturduğunuz CV versiyonları
+              </Text>
+              {versionsData?.cvVersions && versionsData.cvVersions.length > 0 ? (
+                versionsData.cvVersions.map((version: any) => (
+                  <VersionCard
+                    key={version.id}
+                    version={{
+                      id: version.id,
+                      title: version.title,
+                      jobTitle: version.jobListing?.title,
+                      matchScore: version.matchScore,
+                      createdAt: version.createdAt,
+                      isFinal: false,
+                    }}
+                    onPress={() => handleViewVersion(version.id)}
+                  />
+                ))
+              ) : (
+                <View className="items-center py-12 bg-white rounded-2xl">
                   <Icon icon="document" size={48} color={colors.gray300} />
                   <Text className="text-textSecondary text-sm mt-4">
                     Henüz CV sürümü yok
                   </Text>
+                  <Text className="text-textSecondary text-xs mt-2 text-center px-8">
+                    İş ilanı için CV oluşturduğunuzda burada görünecek
+                  </Text>
                 </View>
-              ) : (
-                MOCK_VERSIONS.map((version) => (
-                  <VersionCard
-                    key={version.id}
-                    version={version}
-                    onPress={() => router.push("/(tabs)/cv/versions")}
-                  />
-                ))
               )}
             </View>
           )}

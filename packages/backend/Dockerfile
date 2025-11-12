@@ -19,11 +19,14 @@ WORKDIR /usr/src/app
 # Copy package files
 COPY package*.json ./
 
-# Install dependencies (including dev for nodemon)
+# Install dependencies (including dev for TypeScript)
 RUN npm install
 
 # Copy application files
 COPY . .
+
+# Build TypeScript
+RUN npm run build
 
 # Create necessary directories
 RUN mkdir -p uploads logs
@@ -35,5 +38,5 @@ EXPOSE 5000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
   CMD node -e "require('http').get('http://localhost:5000/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"
 
-# Start application
-CMD ["node", "src/server.js"]
+# Start application from compiled JS
+CMD ["node", "dist/server.js"]

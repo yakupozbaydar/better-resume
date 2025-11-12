@@ -17,7 +17,7 @@ import { Checkbox } from "@/components/Checkbox";
 import { SeperatorLine } from "@/components/SeperatorLine";
 import { PlatformButton } from "@/components/PlatformButton";
 import { usePlatformAuth } from "@/utils/usePlatformAuth";
-import { useLogin } from "@/hooks/useAuth";
+import { useLogin, useRedirectIfAuthenticated } from "@/hooks/useAuth";
 import { Icon } from "@/components/Icon";
 import { colors } from "@/style/colors";
 
@@ -40,6 +40,9 @@ export const Login = () => {
   const { top, bottom } = useSafeAreaInsets();
   const { plaftormItems } = usePlatformAuth();
   const loginMutation = useLogin();
+  
+  // Redirect if already authenticated
+  useRedirectIfAuthenticated();
 
   const {
     control,

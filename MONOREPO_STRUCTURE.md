@@ -112,8 +112,8 @@ better-resume/
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
-    "backend": "cd packages/backend && npm run dev",
-    "mobile": "cd packages/mobile && npm run dev",
+    "backend": "cd packages/backend && yarn dev",
+    "mobile": "cd packages/mobile && yarn dev",
     ...
   }
 }

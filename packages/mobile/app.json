@@ -44,7 +44,7 @@
       "favicon": "./assets/favicon.png"
     },
     "extra": {
-      "apiUrl": "http://localhost:5000",
+      "apiUrl": "http://localhost:3001",
       "router": {},
       "eas": {
         "projectId": "better-resume-project"

@@ -12,10 +12,10 @@ const getApiBaseUrl = () => {
 
   // Fallback: use localhost for web/simulator, local IP for physical device
   if (Platform.OS === "web" || __DEV__) {
-    return "http://localhost:5000";
+    return "http://localhost:3001";
   }
 
-  return "http://192.168.1.2:5000";
+  return "http://192.168.1.2:3001";
 };
 
 const API_BASE_URL = getApiBaseUrl();
@@ -118,47 +118,31 @@ class HttpClient {
     } catch (error) {
       const axiosError = error as AxiosError<ApiResponse<T>>;
 
-      // If server responded with an error
-      if (axiosError.response?.data) {
+      // If server responded with an error status code
+      if (axiosError.response) {
+        const status = axiosError.response.status;
         const errorData = axiosError.response.data;
 
-        // If error is already in ApiResponse format
-        if (errorData && typeof errorData === "object" && "error" in errorData) {
-          return errorData as ApiResponse<T>;
+        // Try to extract error message from response
+        let message = `Server error (HTTP ${status})`;
+
+        if (errorData && typeof errorData === "object") {
+          message = (errorData as any).message || (errorData as any).error?.message || message;
         }
 
-        // Otherwise format it
-        return {
-          success: false,
-          error: {
-            code: "SERVER_ERROR",
-            message: "Server returned an error",
-            details: JSON.stringify(errorData),
-          },
-        };
+        console.error(`[HTTP] Status ${status}:`, message);
+        throw new Error(message);
       }
 
       // Network error (no response)
       if (axiosError.request) {
-        return {
-          success: false,
-          error: {
-            code: "NETWORK_ERROR",
-            message: "Network request failed. Please check your connection.",
-            details: axiosError.message,
-          },
-        };
+        console.error("[HTTP] No response received:", axiosError.message);
+        throw new Error("Network request failed. Please check your connection.");
       }
 
       // Request setup error
-      return {
-        success: false,
-        error: {
-          code: "REQUEST_ERROR",
-          message: "Failed to setup request",
-          details: axiosError.message,
-        },
-      };
+      console.error("[HTTP] Request setup error:", axiosError.message);
+      throw new Error(axiosError.message || "Failed to setup request");
     }
   }
 
@@ -171,6 +155,8 @@ class HttpClient {
     body?: unknown,
     config?: AxiosRequestConfig
   ): Promise<ApiResponse<T>> {
+    console.log("[HTTP Client] POST called with endpoint:", endpoint);
+    console.log("[HTTP Client] Full URL will be:", `${this.axiosInstance.defaults.baseURL}${endpoint}`);
     return this.request<T>(endpoint, {
       ...config,
       method: "POST",

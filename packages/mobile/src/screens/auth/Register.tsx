@@ -15,7 +15,7 @@ import { Checkbox } from "@/components/Checkbox";
 import { SeperatorLine } from "@/components/SeperatorLine";
 import { usePlatformAuth } from "@/utils/usePlatformAuth";
 import { PlatformButton } from "@/components/PlatformButton";
-import { useRegister } from "@/hooks/useAuth";
+import { useRegister, useRedirectIfAuthenticated } from "@/hooks/useAuth";
 
 const registerSchema = z.object({
   email: z
@@ -43,6 +43,9 @@ export const Register = () => {
   const { plaftormItems } = usePlatformAuth();
   const { top, bottom } = useSafeAreaInsets();
   const registerMutation = useRegister();
+  
+  // Redirect if already authenticated
+  useRedirectIfAuthenticated();
 
   const {
     control,

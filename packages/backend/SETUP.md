@@ -30,7 +30,7 @@ Bu proje aşağıdaki bileşenleri gerektirir:
 
 1. **Gemini API Key** - Google Generative AI'dan API key almanız gerekir
 2. **Docker & Docker Compose** - Veya lokal PostgreSQL + Redis
-3. **Node.js 18+** ve **npm**
+3. **Node.js 18+** ve **Yarn**
 
 ### Gemini API Key Alma
 
@@ -62,18 +62,18 @@ export GEMINI_API_KEY="your-actual-api-key"
 docker-compose up -d
 
 # Migration'ları çalıştırın
-npm run migrate
+yarn migrate
 
 # Seed data yükleyin
-npm run seed
+yarn seed
 
 # Backend'i dev modunda çalıştırın (opsiyonel - docker-compose zaten çalıştırıyor)
-npm run dev
+yarn dev
 ```
 
-API Endpoint: `http://localhost:5000/api/v1`
+API Endpoint: `http://localhost:3001/api/v1`
 
-**Not:** Docker container içinde çalışan API, `npm run dev` ile otomatik olarak başlayacaktır.
+**Not:** Docker container içinde çalışan API, `yarn dev` ile otomatik olarak başlayacaktır.
 
 ---
 
@@ -126,7 +126,7 @@ sudo systemctl start redis-server
 
 ```bash
 # 1. Bağımlılıkları yükleyin
-npm install
+yarn install
 
 # 2. .env dosyasını ayarlayın
 cp .env.example .env
@@ -135,13 +135,13 @@ cp .env.example .env
 nano .env
 
 # 4. Migration'ları çalıştırın
-npm run migrate
+yarn migrate
 
 # 5. Seed data yükleyin
-npm run seed
+yarn seed
 
 # 6. Development sunucusunu başlatın
-npm run dev
+yarn dev
 ```
 
 ---
@@ -152,13 +152,13 @@ npm run dev
 
 #### 1. Sağlık Kontrolü
 ```bash
-curl http://localhost:5000/health
+curl http://localhost:3001/health
 ```
 
 #### 2. CV PDF Yükleme ve Parsing
 ```bash
 # CV'nizi PDF olarak test edin
-curl -X POST http://localhost:5000/api/v1/cv/upload-pdf \
+curl -X POST http://localhost:3001/api/v1/cv/upload-pdf \
   -F "file=@path/to/your/cv.pdf"
 ```
 
@@ -199,7 +199,7 @@ curl -X POST http://localhost:5000/api/v1/cv/upload-pdf \
 
 #### 3. İş İlanını Scraping ve Analiz
 ```bash
-curl -X POST http://localhost:5000/api/v1/jobs/parse \
+curl -X POST http://localhost:3001/api/v1/jobs/parse \
   -H "Content-Type: application/json" \
   -d '{
     "url": "https://www.linkedin.com/jobs/view/123456789"
@@ -208,12 +208,12 @@ curl -X POST http://localhost:5000/api/v1/jobs/parse \
 
 #### 4. Tabanı CV Al
 ```bash
-curl http://localhost:5000/api/v1/cv/my-cv
+curl http://localhost:3001/api/v1/cv/my-cv
 ```
 
 #### 5. Kullanıcı Kaydı (Opsiyonel)
 ```bash
-curl -X POST http://localhost:5000/api/v1/auth/register \
+curl -X POST http://localhost:3001/api/v1/auth/register \
   -H "Content-Type: application/json" \
   -d '{
     "email": "test@example.com",
@@ -224,7 +224,7 @@ curl -X POST http://localhost:5000/api/v1/auth/register \
 
 #### 6. Giriş (Opsiyonel)
 ```bash
-curl -X POST http://localhost:5000/api/v1/auth/login \
+curl -X POST http://localhost:3001/api/v1/auth/login \
   -H "Content-Type: application/json" \
   -d '{
     "email": "test@example.com",
@@ -258,28 +258,28 @@ redis-cli ping
 grep REDIS .env
 ```
 
-### 3. "Port 5000 already in use"
+### 3. "Port 3001 already in use"
 ```bash
 # Kullanılan port'u öğrenin
-lsof -i :5000
+lsof -i :3001
 
 # Prosesi öldürün
 kill -9 <PID>
 
 # Veya farklı port'u .env'de ayarlayın
-echo "PORT=5001" >> .env
+echo "PORT=3002" >> .env
 ```
 
-### 4. "npm ERR! ERESOLVE could not resolve dependency"
+### 4. "Yarn install hatası"
 ```bash
-# npm cache'i temizleyin
-npm cache clean --force
+# Yarn cache'i temizleyin
+yarn cache clean
 
 # node_modules'i silin
-rm -rf node_modules package-lock.json
+rm -rf node_modules yarn.lock
 
 # Yeniden yükleyin
-npm install
+yarn install
 ```
 
 ---
@@ -288,10 +288,10 @@ npm install
 
 ```bash
 # Migration'ları çalıştırma
-npm run migrate
+yarn migrate
 
 # Seed data ekleme
-npm run seed
+yarn seed
 
 # PostgreSQL'e bağlanma
 psql -U postgres jobmatch_db
@@ -316,7 +316,7 @@ Production için aşağıdaki değişkenleri değiştirin:
 
 ```env
 NODE_ENV=production
-PORT=5000
+PORT=3001
 
 # Strong JWT Secrets
 JWT_SECRET=your-very-secure-random-string-at-least-32-characters
@@ -354,7 +354,7 @@ docker build -t jobmatch-backend:latest .
 # Container çalıştırma
 docker run -d \
   --name jobmatch-api \
-  -p 5000:5000 \
+  -p 3001:3001 \
   --env-file .env.production \
   jobmatch-backend:latest
 ```
@@ -422,15 +422,15 @@ docker-compose up -d
 
 ## ✅ Başarılı Kurulum Kontrol Listesi
 
-- [ ] Node.js ve npm yüklü
+- [ ] Node.js ve Yarn yüklü
 - [ ] PostgreSQL yüklü ve çalışıyor
 - [ ] Redis yüklü ve çalışıyor
-- [ ] `npm install` başarıyla tamamlandı
+- [ ] `yarn install` başarıyla tamamlandı
 - [ ] `.env` dosyası oluşturuldu ve ayarlandı
-- [ ] `npm run migrate` başarıyla tamamlandı
-- [ ] `npm run seed` başarıyla tamamlandı
-- [ ] `npm run dev` çalışıyor
-- [ ] `http://localhost:5000/health` yanıt veriyor
+- [ ] `yarn migrate` başarıyla tamamlandı
+- [ ] `yarn seed` başarıyla tamamlandı
+- [ ] `yarn dev` çalışıyor
+- [ ] `http://localhost:3001/health` yanıt veriyor
 - [ ] API endpoints test edildi
 
 ---
