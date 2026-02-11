@@ -30,7 +30,7 @@
     "@react-navigation/native-stack": "^7.2.0",
     "@shopify/react-native-skia": "v2.0.0-next.4",
     "@tanstack/react-query": "^5.71.1",
-    "axios": "^1.12.2",
+    "axios": "^1.13.5",
     "expo": "^53.0.0",
     "expo-blur": "~14.1.5",
     "expo-build-properties": "~0.14.8",
